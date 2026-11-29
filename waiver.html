@@ -2,116 +2,117 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>AAFL - Official Participant Release & Liability Waiver</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AAFL - Official Release & Liability Waiver</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    /* Prevent scrolling while signing on touchscreens */
-    canvas {
-      touch-action: none;
-    }
-  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans p-4 md:p-6">
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans p-4 md:p-8 flex items-center justify-center">
 
-  <div class="max-w-xl mx-auto space-y-5">
+  <div class="max-w-2xl w-full bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden">
 
     <!-- HEADER -->
-    <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-xl text-center">
-      <div class="inline-block px-2.5 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 uppercase mb-2">
-        LEGAL RELEASE REQUIRED BEFORE LAUNCH
-      </div>
-      <h1 class="text-xl font-black text-white uppercase tracking-wider">OFFICIAL PARTICIPANT WAIVER & RELEASE</h1>
-      <p id="eventMeta" class="text-xs font-mono text-slate-400 mt-1">American Anglers Fishing League (AAFL)</p>
+    <div class="bg-gradient-to-r from-blue-950 via-slate-900 to-blue-950 border-b border-slate-800 p-6 text-center space-y-1">
+      <div class="text-xs font-black uppercase tracking-widest text-amber-400">American Anglers Fishing League</div>
+      <h1 class="text-2xl font-black text-white uppercase tracking-wide">Release of Liability & Assumption of Risk</h1>
+      <p id="eventSubtitle" class="text-xs font-mono text-slate-400">Official Tournament Participant Waiver</p>
     </div>
 
-    <!-- ANGLER & BOAT VERIFICATION -->
-    <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-xl space-y-3">
-      <h2 class="text-xs font-black uppercase text-amber-400 tracking-wider">1. Angler & Watercraft Details</h2>
-      
-      <div>
-        <label class="text-[11px] font-bold uppercase text-slate-400 block mb-1">Full Legal Name *</label>
-        <input type="text" id="anglerName" required placeholder="John Doe" class="w-full p-2.5 bg-slate-950 border border-slate-700 rounded-lg text-white font-bold text-sm focus:border-blue-500 focus:outline-none" />
+    <!-- ALREADY SIGNED STATE -->
+    <div id="alreadySignedScreen" class="hidden p-8 text-center space-y-4">
+      <div class="w-16 h-16 bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 rounded-full flex items-center justify-center text-3xl mx-auto">
+        ✅
       </div>
-
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="text-[11px] font-bold uppercase text-slate-400 block mb-1">Mobile Phone *</label>
-          <input type="tel" id="anglerPhone" required placeholder="(555) 000-0000" class="w-full p-2.5 bg-slate-950 border border-slate-700 rounded-lg text-white font-mono text-sm focus:border-blue-500 focus:outline-none" />
-        </div>
-        <div>
-          <label class="text-[11px] font-bold uppercase text-slate-400 block mb-1">Assigned Boat #</label>
-          <input type="number" id="boatNumber" placeholder="e.g. 12" class="w-full p-2.5 bg-slate-950 border border-slate-700 rounded-lg text-white font-mono text-sm focus:border-blue-500 focus:outline-none" />
-        </div>
+      <h2 class="text-xl font-black text-white uppercase">Waiver Already On File</h2>
+      <p id="alreadySignedDetails" class="text-sm text-slate-300 max-w-md mx-auto">
+        Your official AAFL liability waiver is already verified and recorded in our system. You will not be prompted to sign again.
+      </p>
+      <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl text-xs font-mono text-slate-400 space-y-1 max-w-sm mx-auto">
+        <div>Angler: <span id="verifiedName" class="text-white font-bold">--</span></div>
+        <div>Verification Method: <span id="verifiedMethod" class="text-emerald-400 font-bold">--</span></div>
+        <div>Status: <span class="text-emerald-400 font-bold">CLEARED FOR LAUNCH</span></div>
       </div>
-
-      <div class="grid grid-cols-2 gap-3 pt-1">
-        <div>
-          <label class="text-[11px] font-bold uppercase text-slate-400 block mb-1">Watercraft Insurance Carrier *</label>
-          <input type="text" id="insCarrier" required placeholder="e.g. Progressive, Foremost" class="w-full p-2.5 bg-slate-950 border border-slate-700 rounded-lg text-white text-xs focus:border-blue-500 focus:outline-none" />
-        </div>
-        <div>
-          <label class="text-[11px] font-bold uppercase text-slate-400 block mb-1">Policy Number *</label>
-          <input type="text" id="insPolicy" required placeholder="Policy #" class="w-full p-2.5 bg-slate-950 border border-slate-700 rounded-lg text-white font-mono text-xs focus:border-blue-500 focus:outline-none" />
-        </div>
-      </div>
-      <p class="text-[10px] text-slate-500 font-mono">* All boat captains certify carrying current minimum $300,000 watercraft liability coverage.</p>
     </div>
 
-    <!-- LEGAL WAIVER CLAUSES -->
-    <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-xl space-y-3">
-      <h2 class="text-xs font-black uppercase text-amber-400 tracking-wider">2. Express Assumption of Risk & Release of Liability</h2>
-      
-      <div class="bg-slate-950 border border-slate-800 p-3.5 rounded-xl text-[11px] text-slate-300 space-y-2.5 max-h-56 overflow-y-auto font-sans leading-relaxed">
+    <!-- SUCCESS SUBMISSION STATE -->
+    <div id="successScreen" class="hidden p-8 text-center space-y-4">
+      <div class="w-16 h-16 bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 rounded-full flex items-center justify-center text-3xl mx-auto">
+        ✍️
+      </div>
+      <h2 class="text-xl font-black text-white uppercase">Waiver Signed & Recorded</h2>
+      <p class="text-sm text-slate-300 max-w-md mx-auto">
+        Thank you! Your electronic signature has been logged and synced to your AAFL member profile. You are cleared for morning launch.
+      </p>
+      <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl text-xs font-mono text-slate-400 space-y-1 max-w-sm mx-auto">
+        <div>Signed By: <span id="receiptName" class="text-white font-bold">--</span></div>
+        <div>Timestamp: <span id="receiptTime" class="text-emerald-400 font-bold">--</span></div>
+        <div>Method: <span class="text-cyan-400 font-bold">Online E-Signature</span></div>
+      </div>
+    </div>
+
+    <!-- WAIVER FORM -->
+    <form id="waiverForm" onsubmit="submitWaiver(event)" class="p-6 md:p-8 space-y-5">
+
+      <!-- PARTICIPANT INFO -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-950 border border-slate-800 p-4 rounded-xl">
+        <div class="md:col-span-2">
+          <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Participant Full Legal Name</label>
+          <input type="text" id="signerName" required placeholder="Enter full name" class="w-full p-2 bg-slate-900 border border-slate-700 rounded-lg text-white text-sm font-bold focus:border-blue-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Boat #</label>
+          <input type="text" id="signerBoat" placeholder="TBD" class="w-full p-2 bg-slate-900 border border-slate-700 rounded-lg text-amber-400 font-mono text-sm font-bold focus:border-blue-500 focus:outline-none" />
+        </div>
+        <div class="md:col-span-3">
+          <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Mobile Phone Number</label>
+          <input type="tel" id="signerPhone" placeholder="(555) 000-0000" class="w-full p-2 bg-slate-900 border border-slate-700 rounded-lg text-white font-mono text-sm focus:border-blue-500 focus:outline-none" />
+        </div>
+      </div>
+
+      <!-- LEGAL TERMS -->
+      <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl max-h-56 overflow-y-auto text-xs text-slate-300 space-y-3 leading-relaxed">
+        <p class="font-bold text-white uppercase">1. Assumption of Risk & Release of Liability</p>
         <p>
-          <strong>1. ASSUMPTION OF RISK:</strong> I acknowledge that competitive tournament fishing and watercraft operation involve inherent risks, including but not limited to severe weather, rough water conditions, equipment failure, collisions, drowning, personal injury, and death. I voluntarily participate with full knowledge of these dangers.
+          In consideration of being permitted to participate in any tournament, event, or activity sanctioned or operated by the <strong>American Anglers Fishing League (AAFL)</strong>, I acknowledge and agree that competitive boating and fishing involve inherent risks, including but not limited to property damage, collisions, drowning, severe weather, personal injury, or death.
         </p>
         <p>
-          <strong>2. COVENANT NOT TO SUE & LIABILITY RELEASE:</strong> In consideration of participating, I hereby release, waive, discharge, and hold harmless the <strong>American Anglers Fishing League (AAFL)</strong>, its owners, directors, sponsors, staff, and host marina facilities from any and all liability, claims, or demands arising out of negligence, personal injury, property damage, or death occurring during any AAFL-sanctioned event.
+          I hereby voluntarily assume all such risks and release, waive, discharge, and covenant not to sue AAFL, its directors, officers, staff, sponsors, and host venues from any and all liability, claims, demands, or causes of action arising out of my participation.
         </p>
+        <p class="font-bold text-white uppercase">2. Boating Safety, Insurance & Rules Compliance</p>
         <p>
-          <strong>3. SAFE BOATING & SAFETY COMPLIANCE:</strong> I certify that I will wear a Coast Guard-approved chest-type PFD securely fastened and tether an engine kill switch whenever the combustion engine is running above idle. I agree to operate my watercraft in strict compliance with all state and federal maritime laws.
+          I certify that my vessel meets all U.S. Coast Guard and state safety regulations, that I will wear a U.S. Coast Guard-approved personal flotation device (PFD) whenever the combustion engine is operating above idle speed, and that I maintain active marine liability insurance. I agree to abide by all official AAFL tournament rules and polygraph/truth-verification policies.
         </p>
+        <p class="font-bold text-white uppercase">3. Media & Publicity Release</p>
         <p>
-          <strong>4. POLYGRAPH & RULEBOOK SUBMISSION:</strong> I agree to submit to a truth verification examination (polygraph) upon request by the tournament committee. Failure to submit or passing will result in immediate disqualification and forfeiture of purse.
-        </p>
-        <p>
-          <strong>5. MEDIA & PHOTO RELEASE:</strong> I grant the AAFL royalty-free permission to photograph, video, and publish my name, likeness, and catch statistics for tournament reporting, digital leaderboards, and promotional broadcasts.
+          I grant AAFL irrevocable permission to use my name, likeness, photographs, video, and tournament results for promotional, broadcast, and digital publication purposes without compensation.
         </p>
       </div>
 
-      <label class="flex items-start gap-2.5 text-xs text-slate-200 cursor-pointer pt-1">
-        <input type="checkbox" id="agreeCheckbox" required class="mt-0.5 w-4 h-4 rounded text-blue-600 bg-slate-950 border-slate-700" />
-        <span>I have carefully read, understand, and voluntarily agree to all terms of this liability release and certification.</span>
+      <!-- AGREEMENT CHECKBOX -->
+      <label class="flex items-start gap-3 p-3.5 bg-blue-950/30 border border-blue-500/30 rounded-xl cursor-pointer">
+        <input type="checkbox" id="agreeCheckbox" required class="mt-0.5 w-4 h-4 rounded text-blue-600 bg-slate-900 border-slate-700" />
+        <span class="text-xs text-slate-200 leading-snug">
+          I have read and fully understand this Release of Liability & Assumption of Risk Agreement, and I sign it freely and voluntarily.
+        </span>
       </label>
-    </div>
 
-    <!-- DIGITAL TOUCH SIGNATURE PAD -->
-    <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-xl space-y-3">
-      <div class="flex justify-between items-center">
-        <h2 class="text-xs font-black uppercase text-amber-400 tracking-wider">3. Digital Signature (Sign Below)</h2>
-        <button type="button" onclick="clearSignature()" class="text-[11px] text-red-400 hover:text-red-300 font-bold underline">Clear Signature</button>
+      <!-- ELECTRONIC SIGNATURE -->
+      <div>
+        <label class="text-xs font-bold uppercase text-amber-400 block mb-1">Type Full Name as Electronic Signature</label>
+        <input 
+          type="text" 
+          id="electronicSignature" 
+          required 
+          placeholder="Type your full legal name to sign" 
+          class="w-full p-3 bg-slate-950 border border-amber-500/40 rounded-xl text-white font-serif italic text-lg focus:border-amber-400 focus:outline-none" 
+        />
       </div>
 
-      <div class="border-2 border-dashed border-slate-700 bg-white rounded-xl overflow-hidden relative">
-        <canvas id="sigCanvas" width="500" height="180" class="w-full h-44 cursor-crosshair"></canvas>
-      </div>
-      <p class="text-[10px] text-slate-500 font-mono text-center">Use your finger or stylus to sign above. This constitutes a legally binding digital signature.</p>
-
-      <button type="button" id="submitBtn" onclick="submitWaiver()" class="w-full py-4 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm uppercase tracking-wider rounded-xl shadow-lg transition">
-        ✍️ SIGN & SUBMIT OFFICIAL WAIVER
+      <button type="submit" id="submitWaiverBtn" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm uppercase tracking-wider rounded-xl shadow-lg transition">
+        ✍️ Sign & Submit Official Waiver
       </button>
-    </div>
 
-    <!-- SUBMITTED CONFIRMATION BANNER -->
-    <div id="confirmedCard" class="hidden bg-emerald-950/60 border border-emerald-500 p-6 rounded-2xl text-center space-y-2">
-      <div class="text-4xl">✅</div>
-      <h3 class="text-lg font-black text-white uppercase">Waiver Certified & Filed</h3>
-      <p class="text-xs text-slate-300">Your release form has been logged into the AAFL compliance register and dispatched to headquarters.</p>
-      <div class="text-[11px] font-mono text-emerald-400 pt-1">Ready for launch. Have a safe tournament!</div>
-    </div>
-
+    </form>
   </div>
 
   <script>
@@ -119,191 +120,141 @@
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdqb3hyb3N5Ym9hcHdmcWxmZHllIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg3MDEwMzQsImV4cCI6MjEwNDI3NzAzNH0.SFcX-NYJgL8lGv5QP2HXN83eaL7x2v0KCJonJXYoUAE';
     const client = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    let activeTournament = null;
-    let participantId = null;
-
-    // Canvas drawing setup
-    const canvas = document.getElementById('sigCanvas');
-    const ctx = canvas.getContext('2d');
-    let isDrawing = false;
-    let hasSigned = false;
-
-    // Resize canvas internal buffer to match display width
-    function resizeCanvas() {
-      const rect = canvas.getBoundingClientRect();
-      canvas.width = rect.width * 2;
-      canvas.height = rect.height * 2;
-      ctx.scale(2, 2);
-      ctx.lineWidth = 2.5;
-      ctx.lineCap = 'round';
-      ctx.strokeStyle = '#000000';
-    }
+    const urlParams = new URLSearchParams(window.location.search);
+    const tid = urlParams.get('tid');
+    const pid = urlParams.get('pid');
+    const paramName = urlParams.get('name') || '';
+    const paramPhone = urlParams.get('phone') || '';
+    const paramBoat = urlParams.get('boat') || '';
 
     window.addEventListener('DOMContentLoaded', async () => {
-      resizeCanvas();
-      window.addEventListener('resize', resizeCanvas);
-      setupCanvasListeners();
-      await initWaiverContext();
-    });
-
-    async function initWaiverContext() {
-      const p = new URLSearchParams(window.location.search);
-      const tid = p.get('tid') || localStorage.getItem('aafl_active_tid');
-      participantId = p.get('pid');
-
-      const preName = p.get('name');
-      const prePhone = p.get('phone');
-      const preBoat = p.get('boat');
-
-      if (preName) document.getElementById('anglerName').value = decodeURIComponent(preName);
-      if (prePhone) document.getElementById('anglerPhone').value = decodeURIComponent(prePhone);
-      if (preBoat) document.getElementById('boatNumber').value = preBoat;
+      if (paramName) {
+        const cleanName = paramName.replace(/^Boat #\d+\s*-\s*/i, '').trim();
+        document.getElementById('signerName').value = cleanName;
+      }
+      if (paramPhone) {
+        document.getElementById('signerPhone').value = paramPhone;
+      }
+      if (paramBoat && paramBoat !== '0') {
+        document.getElementById('signerBoat').value = `#${paramBoat}`;
+      }
 
       if (tid) {
-        const { data: t } = await client.from('tournaments').select('*').eq('id', tid).single();
-        if (t) {
-          activeTournament = t;
-          document.getElementById('eventMeta').innerText = `${t.title} • ${t.lake_name || ''} (${t.event_date || 'Event Day'})`;
-        }
-      }
-    }
-
-    function setupCanvasListeners() {
-      // Touch events
-      canvas.addEventListener('touchstart', (e) => {
-        e.preventDefault();
-        const touch = e.touches[0];
-        const r = canvas.getBoundingClientRect();
-        isDrawing = true;
-        hasSigned = true;
-        ctx.beginPath();
-        ctx.moveTo(touch.clientX - r.left, touch.clientY - r.top);
-      });
-
-      canvas.addEventListener('touchmove', (e) => {
-        e.preventDefault();
-        if (!isDrawing) return;
-        const touch = e.touches[0];
-        const r = canvas.getBoundingClientRect();
-        ctx.lineTo(touch.clientX - r.left, touch.clientY - r.top);
-        ctx.stroke();
-      });
-
-      canvas.addEventListener('touchend', () => { isDrawing = false; });
-
-      // Mouse events
-      canvas.addEventListener('mousedown', (e) => {
-        isDrawing = true;
-        hasSigned = true;
-        const r = canvas.getBoundingClientRect();
-        ctx.beginPath();
-        ctx.moveTo(e.clientX - r.left, e.clientY - r.top);
-      });
-
-      canvas.addEventListener('mousemove', (e) => {
-        if (!isDrawing) return;
-        const r = canvas.getBoundingClientRect();
-        ctx.lineTo(e.clientX - r.left, e.clientY - r.top);
-        ctx.stroke();
-      });
-
-      canvas.addEventListener('mouseup', () => { isDrawing = false; });
-    }
-
-    function clearSignature() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      hasSigned = false;
-    }
-
-    async function submitWaiver() {
-      const name = document.getElementById('anglerName').value.trim();
-      const phone = document.getElementById('anglerPhone').value.trim();
-      const boatNum = document.getElementById('boatNumber').value;
-      const carrier = document.getElementById('insCarrier').value.trim();
-      const policy = document.getElementById('insPolicy').value.trim();
-      const agreed = document.getElementById('agreeCheckbox').checked;
-
-      if (!name || !phone || !carrier || !policy) {
-        alert('Please complete all required fields (Name, Phone, and Insurance details).');
-        return;
+        try {
+          const { data: tourn } = await client
+            .from('tournaments')
+            .select('title, lake_name, event_date')
+            .eq('id', tid)
+            .single();
+          if (tourn) {
+            document.getElementById('eventSubtitle').innerText = `${tourn.title} • ${tourn.lake_name || ''} (${tourn.event_date || ''})`;
+          }
+        } catch (e) {}
       }
 
-      if (!agreed) {
-        alert('You must check the box agreeing to the liability release.');
-        return;
-      }
+      await checkIfAlreadySigned();
+    });
 
-      if (!hasSigned) {
-        alert('Please sign with your finger in the signature box.');
-        return;
-      }
-
-      const sigBase64 = canvas.toDataURL('image/png');
-      const btn = document.getElementById('submitBtn');
-      btn.innerText = 'Submitting...';
-      btn.disabled = true;
-
-      const record = {
-        tournament_id: activeTournament ? activeTournament.id : null,
-        participant_id: participantId && !participantId.startsWith('local_') ? participantId : null,
-        angler_name: name,
-        angler_phone: phone,
-        boat_number: boatNum ? parseInt(boatNum, 10) : null,
-        insurance_carrier: carrier,
-        insurance_policy: policy,
-        signature_base64: sigBase64,
-        signed_at: new Date().toISOString()
-      };
+    async function checkIfAlreadySigned() {
+      const nameVal = document.getElementById('signerName').value.trim();
+      const phoneVal = document.getElementById('signerPhone').value.trim();
+      if (!nameVal && !phoneVal) return;
 
       try {
-        // 1. Insert into Supabase
-        await client.from('tournament_waivers').insert([record]);
+        const memberNumMatch = nameVal.match(/\(?(2027-\d+)\)?/);
+        let query = client.from('anglers_membership').select('*');
 
-        // 2. Prepare legal confirmation email for League Office
-        const tournTitle = activeTournament ? activeTournament.title : 'AAFL Tournament';
-        const dateStr = activeTournament ? activeTournament.event_date : new Date().toLocaleDateString();
-        const subject = encodeURIComponent(`EXECUTED LEGAL WAIVER: ${name} (Boat #${boatNum || '--'}) - ${tournTitle}`);
+        if (memberNumMatch) {
+          query = query.eq('member_number', memberNumMatch[1]);
+        } else if (phoneVal) {
+          query = query.eq('phone', phoneVal);
+        } else {
+          query = query.ilike('full_name', nameVal);
+        }
 
-        const body = encodeURIComponent(
-          `AMERICAN ANGLERS FISHING LEAGUE\n` +
-          `OFFICIAL EXECUTED PARTICIPANT RELEASE & WAIVER OF LIABILITY\n` +
-          `----------------------------------------------------------\n\n` +
-          `EVENT: ${tournTitle}\n` +
-          `DATE: ${dateStr}\n` +
-          `SUBMISSION TIME: ${new Date().toLocaleString()}\n\n` +
-          `ANGLER INFORMATION:\n` +
-          `Full Name: ${name}\n` +
-          `Mobile Phone: ${phone}\n` +
-          `Assigned Boat #: ${boatNum || 'Pending'}\n\n` +
-          `WATERCRAFT LIABILITY DECLARATION:\n` +
-          `Insurance Carrier: ${carrier}\n` +
-          `Policy Number: ${policy}\n` +
-          `Certified Coverage: Minimum $300,000 Watercraft Liability Declared\n\n` +
-          `TERMS ACCEPTED:\n` +
-          `- Express Assumption of Risk\n` +
-          `- Covenant Not to Sue & Release of Liability\n` +
-          `- Coast Guard PFD / Kill Switch Compliance\n` +
-          `- Truth Verification Polygraph Submission\n` +
-          `- Media / Promotional Likeness Release\n\n` +
-          `DIGITAL SIGNATURE AUDIT HASH:\n` +
-          `${sigBase64.substring(0, 120)}... (Stored in AAFL secure vault)\n\n` +
-          `Executed on mobile device by participant.\n`
-        );
-
-        // 3. Trigger background email dispatch to AAFL Headquarters
-        const mailtoUri = `mailto:support@theamericanfishingleague.com?subject=${subject}&body=${body}`;
-        window.location.href = mailtoUri;
-
-        document.getElementById('confirmedCard').classList.remove('hidden');
-        btn.classList.add('hidden');
-
+        const { data } = await query.limit(1);
+        if (data && data.length > 0 && data[0].waiver_signed) {
+          const member = data[0];
+          document.getElementById('waiverForm').classList.add('hidden');
+          document.getElementById('alreadySignedScreen').classList.remove('hidden');
+          document.getElementById('verifiedName').innerText = member.full_name;
+          document.getElementById('verifiedMethod').innerText = member.waiver_method || 'Online';
+        }
       } catch (err) {
-        console.warn('Waiver cloud submission notice:', err);
-        // Fallback email dispatch even if offline
-        const mailtoUri = `mailto:support@theamericanfishingleague.com?subject=AAFL Waiver Execution: ${encodeURIComponent(name)}&body=Waiver signed on site.`;
-        window.location.href = mailtoUri;
-        document.getElementById('confirmedCard').classList.remove('hidden');
+        console.warn('Waiver lookup check skipped:', err);
       }
+    }
+
+    async function submitWaiver(e) {
+      e.preventDefault();
+      const name = document.getElementById('signerName').value.trim();
+      const phone = document.getElementById('signerPhone').value.trim();
+      const boat = document.getElementById('signerBoat').value.trim();
+      const sig = document.getElementById('electronicSignature').value.trim();
+      const btn = document.getElementById('submitWaiverBtn');
+
+      btn.disabled = true;
+      btn.innerText = 'Recording Official Signature...';
+
+      const signedTimestamp = new Date().toISOString();
+
+      try {
+        // 1. Log event-specific waiver record if tournament_waivers table exists
+        await client.from('tournament_waivers').insert([{
+          tournament_id: tid || null,
+          participant_id: (pid && !pid.startsWith('local_')) ? pid : null,
+          angler_name: name,
+          phone: phone || null,
+          boat_number: boat || null,
+          signature_text: sig,
+          signed_at: signedTimestamp
+        }]);
+      } catch (err) {
+        console.warn('Event waiver log note:', err);
+      }
+
+      try {
+        // 2. Permanently update anglers_membership record so angler is never prompted again
+        const memberNumMatch = name.match(/\(?(2027-\d+)\)?/);
+        const cleanMemberName = name.replace(/\s*\(2027-\d+\)/, '').trim();
+
+        if (memberNumMatch) {
+          await client
+            .from('anglers_membership')
+            .update({
+              waiver_signed: true,
+              waiver_method: 'Online',
+              waiver_signed_at: signedTimestamp
+            })
+            .eq('member_number', memberNumMatch[1]);
+        } else if (phone) {
+          await client
+            .from('anglers_membership')
+            .update({
+              waiver_signed: true,
+              waiver_method: 'Online',
+              waiver_signed_at: signedTimestamp
+            })
+            .eq('phone', phone);
+        } else {
+          await client
+            .from('anglers_membership')
+            .update({
+              waiver_signed: true,
+              waiver_method: 'Online',
+              waiver_signed_at: signedTimestamp
+            })
+            .ilike('full_name', cleanMemberName);
+        }
+      } catch (err) {
+        console.warn('Membership waiver sync note:', err);
+      }
+
+      btn.disabled = false;
+      document.getElementById('waiverForm').classList.add('hidden');
+      document.getElementById('successScreen').classList.remove('hidden');
+      document.getElementById('receiptName').innerText = sig;
+      document.getElementById('receiptTime').innerText = new Date(signedTimestamp).toLocaleString();
     }
   </script>
 </body>

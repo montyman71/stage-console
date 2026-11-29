@@ -531,6 +531,28 @@
       }
     }
 
+    /**
+     * Checks if an angler already has a verified waiver on file (Online or Paper Copy on File)
+     */
+    function getMemberWaiverInfo(participant) {
+      const name = (participant.display_name || '').toLowerCase();
+      const phone = (participant.phone || '').replace(/[^0-9]/g, '');
+
+      const matchedMember = registeredMembersCache.find(m => {
+        const mNum = (m.member_number || '').toLowerCase();
+        const mName = (m.full_name || '').toLowerCase();
+        const mPhone = (m.phone || '').replace(/[^0-9]/g, '');
+        return (mNum && name.includes(mNum)) ||
+               (mName && name.includes(mName)) ||
+               (phone && mPhone && phone === mPhone);
+      });
+
+      if (matchedMember && matchedMember.waiver_signed) {
+        return { signed: true, method: matchedMember.waiver_method || 'Online' };
+      }
+      return { signed: false, method: null };
+    }
+
     async function runBctRandomDraw() {
       if (!activeTournament || !isBctEvent()) return;
 
@@ -664,9 +686,6 @@
 
     /**
      * Patched AAFL Blue Collar Trail (BCT) Unified 1-in-6 Payout Engine
-     * - Entry fee: $80 ($65 net purse / angler — Boater & Non-Boater identical)
-     * - Uncapped payout depth: Math.floor(totalEntries / 6) + 1
-     * - Strictly decreasing payouts across all fields (ensures 1st place > 2nd place on 12–23 boat fields)
      */
     function computeBctPayouts(totalEntries) {
       if (totalEntries <= 0) return [];
@@ -920,13 +939,20 @@
       box.innerHTML = '';
       matches.forEach(m => {
         const isExpired = m.expires_date < today;
+        const waiverTag = m.waiver_signed
+          ? `<span class="text-[9px] text-cyan-300 font-bold">✅ Waiver (${m.waiver_method || 'Signed'})</span>`
+          : `<span class="text-[9px] text-amber-400 font-bold">⚠️ No Waiver</span>`;
+
         const div = document.createElement('div');
         div.className = 'p-2.5 hover:bg-slate-800 cursor-pointer border-b border-slate-800/80 flex justify-between items-center text-xs';
         div.onclick = () => selectMemberForRegistration(m);
 
         div.innerHTML = `
           <div>
-            <div class="font-bold text-white">${m.full_name}</div>
+            <div class="font-bold text-white flex items-center gap-2">
+              <span>${m.full_name}</span>
+              ${waiverTag}
+            </div>
             <div class="text-[10px] font-mono text-slate-400">ID: ${m.member_number} • 📞 ${m.phone || 'No phone'}</div>
           </div>
           <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold ${isExpired ? 'bg-red-500/20 text-red-400' : 'bg-emerald-500/20 text-emerald-400'}">
@@ -1524,10 +1550,15 @@
         const lake = document.getElementById('lakeInput').value || 'Tournament Water';
         const date = document.getElementById('dateInput').value || 'Tournament Day';
         const rawPhone = p.phone ? p.phone.replace(/[^0-9]/g, '') : '';
+        const waiverStatus = getMemberWaiverInfo(p);
 
         if (isNB) {
           const cleanName = p.display_name.replace(/^\[NON-BOATER\]\s*/i, '').trim();
           const waiverUrl = `${window.location.origin}${window.location.pathname.replace('register.html', 'waiver.html')}?tid=${activeTournament ? activeTournament.id : ''}&pid=${p.id}&name=${encodeURIComponent(cleanName)}&phone=${encodeURIComponent(p.phone || '')}&boat=0`;
+
+          const waiverBadgeOrBtn = waiverStatus.signed
+            ? `<span title="Waiver Signed (${waiverStatus.method})" class="px-2 py-1.5 bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 rounded-lg text-[10px] font-mono font-bold">✅ ${waiverStatus.method === 'Paper Copy on File' ? 'Paper Waiver' : 'Waiver Signed'}</span>`
+            : `<a href="${waiverUrl}" target="_blank" title="Open Legal Digital Waiver" class="px-2 py-1.5 bg-amber-500/20 border border-amber-500/40 text-amber-300 rounded-lg text-xs font-bold hover:bg-amber-500 hover:text-black transition">✍️ Waiver</a>`;
 
           card.className = 'p-3 rounded-lg border bg-amber-950/20 border-amber-500/40 flex justify-between items-center';
           card.innerHTML = `
@@ -1545,9 +1576,7 @@
             </div>
 
             <div class="flex items-center gap-1.5">
-              <a href="${waiverUrl}" target="_blank" title="Open Legal Digital Waiver" class="px-2 py-1.5 bg-amber-500/20 border border-amber-500/40 text-amber-300 rounded-lg text-xs font-bold hover:bg-amber-500 hover:text-black transition">
-                ✍️ Waiver
-              </a>
+              ${waiverBadgeOrBtn}
               <button onclick="removeParticipant('${p.id}')" class="text-slate-600 hover:text-red-400 text-xs px-1 font-bold">✕</button>
             </div>
           `;
@@ -1557,6 +1586,14 @@
           const isPairedTeam = (p.display_name || '').includes(' & ');
 
           const waiverUrl = `${window.location.origin}${window.location.pathname.replace('register.html', 'waiver.html')}?tid=${activeTournament ? activeTournament.id : ''}&pid=${p.id}&name=${encodeURIComponent(p.display_name)}&phone=${encodeURIComponent(p.phone || '')}&boat=${boatNum}`;
+
+          const waiverBadgeOrBtn = waiverStatus.signed
+            ? `<span title="Waiver Signed (${waiverStatus.method})" class="px-2 py-1.5 bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 rounded-lg text-[10px] font-mono font-bold">✅ ${waiverStatus.method === 'Paper Copy on File' ? 'Paper Waiver' : 'Waiver Signed'}</span>`
+            : `<a href="${waiverUrl}" target="_blank" title="Open Legal Digital Waiver" class="px-2 py-1.5 bg-amber-500/20 border border-amber-500/40 text-amber-300 rounded-lg text-xs font-bold hover:bg-amber-500 hover:text-black transition">✍️ Waiver</a>`;
+
+          const smsWaiverLine = waiverStatus.signed
+            ? `WAIVER STATUS: VERIFIED ON FILE (${waiverStatus.method.toUpperCase()})\n\n`
+            : `REQUIRED WAIVER - Tap to sign prior to launch:\n${waiverUrl}\n\n`;
 
           const smsBody = encodeURIComponent(
             `AAFL OFFICIAL NOTICE:\n` +
@@ -1568,8 +1605,7 @@
             `Flight: ${flightNum}\n` +
             `Takeoff: ${launchTime}\n` +
             `Weigh-In Due: ${weighinTime}\n\n` +
-            `REQUIRED WAIVER - Tap to sign prior to launch:\n` +
-            `${waiverUrl}\n\n` +
+            smsWaiverLine +
             `Tight lines!`
           );
 
@@ -1597,10 +1633,8 @@
             </div>
 
             <div class="flex items-center gap-1.5">
-              <a href="${waiverUrl}" target="_blank" title="Open Legal Digital Waiver" class="px-2 py-1.5 bg-amber-500/20 border border-amber-500/40 text-amber-300 rounded-lg text-xs font-bold hover:bg-amber-500 hover:text-black transition">
-                ✍️ Waiver
-              </a>
-              <a href="${smsLink}" title="Send SMS Confirmation & Waiver" class="px-2 py-1.5 bg-emerald-600/20 border border-emerald-500/40 text-emerald-400 rounded-lg text-xs font-bold hover:bg-emerald-600 hover:text-white transition flex items-center gap-1">
+              ${waiverBadgeOrBtn}
+              <a href="${smsLink}" title="Send SMS Confirmation" class="px-2 py-1.5 bg-emerald-600/20 border border-emerald-500/40 text-emerald-400 rounded-lg text-xs font-bold hover:bg-emerald-600 hover:text-white transition flex items-center gap-1">
                 💬 Text
               </a>
               <button onclick="removeParticipant('${p.id}')" class="text-slate-600 hover:text-red-400 text-xs px-1 font-bold">✕</button>
@@ -1712,7 +1746,9 @@
       document.getElementById('partnerName').value = '';
       document.getElementById('captainPhone').value = '';
 
-      if (phone) {
+      // Only prompt/send waiver SMS if the member has NOT already signed a waiver (Online or Paper Copy)
+      const waiverStatus = getMemberWaiverInfo(newParticipant);
+      if (phone && !waiverStatus.signed) {
         const rawPhone = phone.replace(/[^0-9]/g, '');
         const boatParam = isNonBoaterEntry ? 0 : newParticipant.boat_number;
         const waiverUrl = `${window.location.origin}${window.location.pathname.replace('register.html', 'waiver.html')}?tid=${activeTournament.id}&pid=${newParticipant.id}&name=${encodeURIComponent(capName)}&phone=${encodeURIComponent(phone)}&boat=${boatParam}`;
@@ -1900,6 +1936,10 @@
         .channel('register-sync')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'tournaments' }, () => {
           loadSchedule();
+        })
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'anglers_membership' }, async () => {
+          await preloadMembers();
+          renderRoster();
         })
         .subscribe();
 
