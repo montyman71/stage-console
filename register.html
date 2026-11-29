@@ -129,7 +129,7 @@
           <h2 class="text-xs font-black uppercase text-amber-400 tracking-widest">⚙️ Fee Parameters & Real-Time Purse</h2>
           <span id="bctRuleTag" class="hidden text-[10px] font-mono font-bold px-2 py-0.5 rounded">🔒 FIXED TRAIL RULES</span>
         </div>
-        <span class="text-[11px] text-slate-400">All boater & non-boater entries combine into one unified pot</span>
+        <span class="text-[11px] text-slate-400">Syncs dynamically with registered field</span>
       </div>
 
       <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -317,7 +317,7 @@
 
           <div class="mt-6 border-t border-slate-800 pt-4">
             <div class="flex justify-between items-center mb-2">
-              <h3 class="text-xs font-black uppercase text-white">Unified Purse Distribution</h3>
+              <h3 class="text-xs font-black uppercase text-white">Purse Distribution</h3>
               <span id="placesPaidBadge" class="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-bold">0 Places Paid</span>
             </div>
             <div class="max-h-36 overflow-y-auto">
@@ -498,13 +498,6 @@
       return participants.filter(p => isUnpairedNonBoater(p));
     }
 
-    /**
-     * Counts total paying entries for BCT where Non-Boaters pay the exact same entry fee
-     * and merge into the same unified pot:
-     * - Unpaired Non-Boater = 1 paying entry
-     * - Solo Boater = 1 paying entry
-     * - Paired Team (Boater & Non-Boater) = 2 paying entries
-     */
     function getBctTotalPayingEntries() {
       let total = 0;
       participants.forEach(p => {
@@ -670,10 +663,10 @@
     }
 
     /**
-     * Official AAFL Blue Collar Trail (BCT) Unified 1-in-6 Payout Engine
+     * Patched AAFL Blue Collar Trail (BCT) Unified 1-in-6 Payout Engine
      * - Entry fee: $80 ($65 net purse / angler — Boater & Non-Boater identical)
-     * - All registration fees merge into one unified pot
      * - Uncapped payout depth: Math.floor(totalEntries / 6) + 1
+     * - Strictly decreasing payouts across all fields (ensures 1st place > 2nd place on 12–23 boat fields)
      */
     function computeBctPayouts(totalEntries) {
       if (totalEntries <= 0) return [];
@@ -688,20 +681,29 @@
       }
 
       const minCheck = 80.0;
-      const targetFirst = Math.max(
-        Math.round((netPurse * 0.33) / 10.0) * 10.0,
-        minCheck * 2.5
-      );
-
       const remPlaces = placesPaid - 1;
-      const remPurse = netPurse - targetFirst;
-      const surplus = remPurse - (remPlaces * minCheck);
 
       let weights = [];
       for (let i = 0; i < remPlaces; i++) {
         weights.push(Math.pow(remPlaces - i, 1.75));
       }
       const sumWeights = weights.reduce((a, b) => a + b, 0);
+      const w2nd = weights[0] / sumWeights;
+
+      let targetFirst = Math.max(
+        Math.round((netPurse * 0.33) / 10.0) * 10.0,
+        minCheck * 2.5
+      );
+
+      // Protect 1st place dominance on smaller fields (12–23 boats where 3–4 spots are paid)
+      const surplusTest = (netPurse - targetFirst) - (remPlaces * minCheck);
+      const est2nd = minCheck + surplusTest * w2nd;
+      if (est2nd >= targetFirst) {
+        targetFirst = Math.round((netPurse * 0.48) / 10.0) * 10.0;
+      }
+
+      const remPurse = netPurse - targetFirst;
+      const surplus = remPurse - (remPlaces * minCheck);
 
       let lowerPlaces = weights.map(w => {
         const val = minCheck + (surplus * (w / sumWeights));
@@ -721,10 +723,11 @@
     }
 
     /**
-     * Official AAFL Weekend Warrior Payout Engine
+     * Official AAFL Weekend Warrior Top 20% Payout Engine
      */
-    function computeWeekendWarriorPayouts(totalBoats, minPayout = 450.0) {
+    function computeWeekendWarriorPayouts(totalBoats) {
       if (totalBoats <= 0) return [];
+      const minPayout = totalBoats > 75 ? 450.0 : 350.0;
       const netPurse = totalBoats * 350.0 * 0.80;
       const placesPaid = Math.max(1, Math.round(totalBoats * 0.20));
 
@@ -1314,7 +1317,6 @@
         document.getElementById('labelEntryFee').innerText = 'Paid Main Entry ($80 / Angler)';
         document.getElementById('labelBigBassFee').innerText = 'Paid Big Bass Side Pot ($20 / Angler)';
 
-        // Every Boater and Non-Boater entry contributes $65 net and $20 Big Bass to the unified pot
         netMain = totalBctEntries * 65.00;
         bbPurse = totalBctEntries * 20.00;
 
@@ -1328,7 +1330,7 @@
         document.getElementById('netPurse').innerText = `$${netMain.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
         document.getElementById('bigBassPurse').innerText = `$${bbPurse.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
         document.getElementById('bbPayoutDisplay').innerText = `$${bbPurse.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
-        document.getElementById('placesPaidBadge').innerText = `${dollarPayouts.length} Places Paid (Unified Pot)`;
+        document.getElementById('placesPaidBadge').innerText = `${dollarPayouts.length} Places Paid (1-in-6 Scale)`;
 
         const firstEst = dollarPayouts.length > 0 ? dollarPayouts[0] : 0;
         document.getElementById('firstPlaceEstimate').innerText = `$${firstEst.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
@@ -1366,8 +1368,11 @@
 
       } else if (isWeekendWarrior) {
         entryFee = 350.00;
+        const uses450Floor = physicalBoats > 75;
         fieldSubtext.innerText = 'Per Boat Team Entry';
-        document.getElementById('bctRuleTag').innerText = '🔒 WEEKEND WARRIOR (TOP 20% PAID • $450 MIN PAYOUT)';
+        document.getElementById('bctRuleTag').innerText = uses450Floor
+          ? '🔒 WEEKEND WARRIOR (TOP 20% PAID • $450 MIN PAYOUT)'
+          : '🔒 WEEKEND WARRIOR (TOP 20% PAID • $350 ENTRY BACK FLOOR)';
         document.getElementById('bctRuleTag').className = 'text-[10px] font-mono font-bold bg-blue-500/20 text-blue-300 border border-blue-500/40 px-2 py-0.5 rounded';
         document.getElementById('bctRuleTag').classList.remove('hidden');
 
@@ -1392,7 +1397,7 @@
         netMain = physicalBoats * 350.00 * 0.80;
         bbPurse = getWeekendWarriorBigBass(physicalBoats);
 
-        const dollarPayouts = computeWeekendWarriorPayouts(physicalBoats, 450.0);
+        const dollarPayouts = computeWeekendWarriorPayouts(physicalBoats);
 
         document.getElementById('fieldCount').innerText = `${physicalBoats} Boats`;
         document.getElementById('grossPurse').innerText = `$${((physicalBoats * 350) + bbPurse).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
@@ -1421,10 +1426,12 @@
             ? 'text-emerald-400 font-bold' 
             : 'text-slate-300';
 
+          const lastBadgeText = uses450Floor ? '(Min $450 Check)' : '(Entry Fee Back)';
+
           tr.innerHTML = `
             <td class="py-1">
               ${place === 1 ? '🥇 1st' : place === 2 ? '🥈 2nd' : place === 3 ? '🥉 3rd' : `${place}th`}
-              ${isLast ? '<span class="text-[9px] text-emerald-400 ml-1 font-mono uppercase">(Min $450 Check)</span>' : ''}
+              ${isLast ? `<span class="text-[9px] text-emerald-400 ml-1 font-mono uppercase">${lastBadgeText}</span>` : ''}
             </td>
             <td class="py-1 text-right text-slate-400 font-mono">${pct}%</td>
             <td class="py-1 text-right font-black font-mono">$${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
@@ -1433,7 +1440,6 @@
         });
 
       } else {
-        // ================= OPEN TOURNAMENT (UNCAPPED DYNAMIC SCALE) =================
         fieldSubtext.innerText = 'Open Division';
         document.getElementById('bctRuleTag').classList.add('hidden');
 
