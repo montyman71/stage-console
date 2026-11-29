@@ -8,7 +8,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
-    /* Print styling: isolates the digital badge when printing or saving as PDF */
     @media print {
       body * {
         visibility: hidden !important;
@@ -35,7 +34,7 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans p-4 md:p-6">
 
-  <div class="max-w-6xl mx-auto space-y-6">
+  <div class="max-w-7xl mx-auto space-y-6">
 
     <!-- TOP HEADER -->
     <div class="flex flex-wrap justify-between items-center bg-slate-900 border border-slate-800 p-5 rounded-xl shadow-xl gap-4">
@@ -49,6 +48,9 @@
       </div>
 
       <div class="flex items-center gap-2">
+        <a href="waiver-print.html" target="_blank" class="px-3.5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-lg border border-slate-700">
+          📄 Blank Paper Waiver
+        </a>
         <button id="btnAddMember" onclick="openNewMemberModal()" class="hidden px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-black text-xs uppercase rounded-lg shadow-lg transition">
           + Register New Member
         </button>
@@ -59,7 +61,7 @@
     </div>
 
     <!-- SEARCH & METRIC HUD -->
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
       <div class="md:col-span-2 bg-slate-900 border border-slate-800 p-3.5 rounded-xl flex items-center">
         <input 
           type="text" 
@@ -72,6 +74,10 @@
       <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-xl flex justify-between items-center">
         <span class="text-xs font-bold text-slate-400 uppercase">Active Cards</span>
         <span id="activeCount" class="text-2xl font-black font-mono text-emerald-400">0</span>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-xl flex justify-between items-center">
+        <span class="text-xs font-bold text-slate-400 uppercase">Waivers Signed</span>
+        <span id="waiverSignedCount" class="text-2xl font-black font-mono text-cyan-400">0</span>
       </div>
       <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-xl flex justify-between items-center">
         <span class="text-xs font-bold text-slate-400 uppercase">Expired / Pending</span>
@@ -88,9 +94,9 @@
               <th class="py-3 pl-3">Member ID</th>
               <th class="py-3">Angler Name</th>
               <th class="py-3">Phone</th>
-              <th class="py-3">Joined Date</th>
               <th class="py-3">Expires On</th>
-              <th class="py-3">Status</th>
+              <th class="py-3">Card Status</th>
+              <th class="py-3">Liability Waiver</th>
               <th class="py-3 text-right pr-3">Card & Actions</th>
             </tr>
           </thead>
@@ -146,6 +152,16 @@
             <label class="text-xs font-bold uppercase text-slate-400 block mb-1">State</label>
             <input type="text" id="mState" value="FL" class="w-full p-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-sm uppercase font-mono focus:border-blue-500 focus:outline-none" />
           </div>
+        </div>
+
+        <!-- WAIVER STATUS ON REGISTRATION -->
+        <div class="bg-slate-950 border border-slate-800 p-3 rounded-lg">
+          <label class="text-xs font-bold uppercase text-amber-400 block mb-1">Liability Waiver Status</label>
+          <select id="mWaiverStatus" class="w-full p-2 bg-slate-900 border border-slate-700 rounded-lg text-white text-xs font-bold focus:border-amber-500 focus:outline-none">
+            <option value="unsigned">⚠️ Not Signed Yet (Prompt on Registration)</option>
+            <option value="Online">✅ Signed Online (Digital E-Signature)</option>
+            <option value="Paper Copy on File">📄 Paper Copy on File</option>
+          </select>
         </div>
 
         <div class="p-3 bg-blue-950/40 border border-blue-500/30 rounded-lg text-[11px] text-blue-300 font-mono">
@@ -211,6 +227,16 @@
           </div>
         </div>
 
+        <!-- WAIVER STATUS SELECTION -->
+        <div class="bg-slate-950 border border-amber-500/30 p-3 rounded-lg">
+          <label class="text-xs font-bold uppercase text-amber-400 block mb-1">Liability Waiver Status</label>
+          <select id="editWaiverStatus" class="w-full p-2 bg-slate-900 border border-slate-700 rounded-lg text-white text-xs font-bold focus:border-amber-500 focus:outline-none">
+            <option value="unsigned">⚠️ Not Signed Yet (Prompt on Registration)</option>
+            <option value="Online">✅ Signed Online (Digital E-Signature)</option>
+            <option value="Paper Copy on File">📄 Paper Copy on File</option>
+          </select>
+        </div>
+
         <button type="submit" id="saveEditBtn" class="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white font-black text-xs uppercase rounded-lg shadow-lg transition mt-2">
           Save Record Changes
         </button>
@@ -229,8 +255,6 @@
 
       <!-- PRINTABLE / SAVEABLE CARD CONTAINER -->
       <div id="printableCard" class="bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 border-2 border-amber-500/50 rounded-2xl p-6 shadow-2xl relative overflow-hidden">
-        
-        <!-- Watermark pattern -->
         <div class="absolute -right-8 -bottom-8 text-8xl opacity-5 pointer-events-none select-none font-black text-amber-400">
           AAFL
         </div>
@@ -248,6 +272,7 @@
           <div id="cardDisplayNumber" class="text-2xl font-mono font-black text-amber-400 tracking-wider">2027-00000</div>
           <div id="cardDisplayName" class="text-lg font-bold text-white pt-1">ANGLER NAME</div>
           <div id="cardDisplayCity" class="text-xs font-mono text-slate-400">KISSIMMEE, FL</div>
+          <div id="cardDisplayWaiver" class="text-[10px] font-mono pt-1 text-cyan-300">WAIVER: VERIFIED</div>
         </div>
 
         <div class="pt-3 border-t border-slate-800/80 grid grid-cols-2 gap-2 text-xs font-mono">
@@ -305,7 +330,6 @@
           }
         }
 
-        // Default or other director access: Read-Only
         isCoachMonty = false;
         roleBadge.innerText = 'STAFF (READ ONLY)';
         roleBadge.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded uppercase bg-slate-800 text-slate-400 border border-slate-700';
@@ -332,12 +356,14 @@
 
     function buildSmsLink(m) {
       const rawPhone = m.phone ? m.phone.replace(/[^0-9]/g, '') : '';
+      const waiverLabel = m.waiver_signed ? `SIGNED (${m.waiver_method || 'Verified'})` : 'PENDING SIGNATURE';
       const message = encodeURIComponent(
         `🎣 AMERICAN ANGLERS FISHING LEAGUE\n` +
         `OFFICIAL MEMBERSHIP CARD\n\n` +
         `Member: ${m.full_name}\n` +
         `Card #: ${m.member_number}\n` +
         `Status: ACTIVE\n` +
+        `Waiver: ${waiverLabel}\n` +
         `Joined: ${m.joined_date}\n` +
         `Valid Through: ${m.expires_date}\n\n` +
         `Valid for all AAFL Weekend Warrior & Blue Collar Trail events.\n` +
@@ -348,12 +374,51 @@
       return rawPhone ? `sms:${rawPhone}?body=${message}` : `sms:?body=${message}`;
     }
 
+    function renderWaiverCell(m) {
+      if (m.waiver_signed) {
+        const isPaper = m.waiver_method === 'Paper Copy on File';
+        const badgeClass = isPaper
+          ? 'bg-blue-500/20 text-blue-300 border-blue-500/40'
+          : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+        const icon = isPaper ? '📄' : '✅';
+        const label = m.waiver_method || 'Signed Online';
+        const dateNote = m.waiver_signed_at ? new Date(m.waiver_signed_at).toLocaleDateString() : '';
+
+        return `
+          <div class="space-y-0.5">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border ${badgeClass}">
+              ${icon} ${label}
+            </span>
+            ${dateNote ? `<div class="text-[9px] text-slate-500">On ${dateNote}</div>` : ''}
+          </div>
+        `;
+      }
+
+      // Not signed yet
+      return `
+        <div class="flex flex-wrap items-center gap-1">
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+            ⚠️ Unsigned
+          </span>
+          ${isCoachMonty ? `
+            <button onclick="quickMarkWaiver('${m.id}', 'Online')" class="px-1.5 py-0.5 bg-emerald-600/30 hover:bg-emerald-600 text-emerald-300 hover:text-white rounded text-[9px] font-bold transition" title="Mark Signed Online">
+              +Online
+            </button>
+            <button onclick="quickMarkWaiver('${m.id}', 'Paper Copy on File')" class="px-1.5 py-0.5 bg-blue-600/30 hover:bg-blue-600 text-blue-300 hover:text-white rounded text-[9px] font-bold transition" title="Mark Paper Copy on File">
+              +Paper
+            </button>
+          ` : ''}
+        </div>
+      `;
+    }
+
     function renderTable(list) {
       const tbody = document.getElementById('memberTableBody');
       const today = new Date().toISOString().split('T')[0];
 
       let active = 0;
       let expired = 0;
+      let signedCount = 0;
 
       tbody.innerHTML = '';
 
@@ -361,26 +426,30 @@
         tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-500">No members found.</td></tr>';
         document.getElementById('activeCount').innerText = '0';
         document.getElementById('expiredCount').innerText = '0';
+        document.getElementById('waiverSignedCount').innerText = '0';
         return;
       }
 
       list.forEach(m => {
         const isExpired = m.expires_date < today;
         if (isExpired) expired++; else active++;
+        if (m.waiver_signed) signedCount++;
 
         const tr = document.createElement('tr');
-        tr.className = isExpired ? 'opacity-60 text-slate-400' : 'text-slate-200';
+        tr.className = isExpired ? 'opacity-65 text-slate-400' : 'text-slate-200';
 
         tr.innerHTML = `
           <td class="py-3 pl-3 font-black text-amber-400">${m.member_number}</td>
           <td class="py-3 font-bold text-white font-sans">${m.full_name}</td>
           <td class="py-3 text-slate-400">${m.phone || '-'}</td>
-          <td class="py-3 text-slate-400">${m.joined_date}</td>
           <td class="py-3 font-bold ${isExpired ? 'text-red-400' : 'text-emerald-400'}">${m.expires_date}</td>
           <td class="py-3">
             <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isExpired ? 'bg-red-500/20 text-red-400 border border-red-500/30' : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'}">
               ${isExpired ? 'EXPIRED' : 'ACTIVE'}
             </span>
+          </td>
+          <td class="py-3">
+            ${renderWaiverCell(m)}
           </td>
           <td class="py-3 text-right pr-3 flex items-center justify-end gap-1.5">
             <a 
@@ -403,7 +472,7 @@
               <button 
                 onclick="openEditMemberModal('${m.id}')" 
                 class="px-2 py-1 bg-amber-600/20 border border-amber-500/40 text-amber-300 rounded text-[10px] font-bold hover:bg-amber-600 hover:text-white transition"
-                title="Edit Member Information"
+                title="Edit Member & Waiver Status"
               >
                 ✏️ Edit
               </button>
@@ -417,7 +486,7 @@
               </button>
 
               <button 
-                onclick="deleteMember('${m.id}', '${m.full_name}')" 
+                onclick="deleteMember('${m.id}', '${m.full_name.replace(/'/g, "\\'")}')" 
                 class="px-2 py-1 bg-red-950/60 border border-red-700/60 text-red-300 hover:bg-red-800 hover:text-white rounded text-[10px] font-bold transition"
                 title="Delete Member"
               >
@@ -433,6 +502,30 @@
 
       document.getElementById('activeCount').innerText = active;
       document.getElementById('expiredCount').innerText = expired;
+      document.getElementById('waiverSignedCount').innerText = signedCount;
+    }
+
+    async function quickMarkWaiver(memberId, method) {
+      if (!isCoachMonty) {
+        alert('Access Denied: Only Coach Monty can update member waiver records.');
+        return;
+      }
+
+      const { error } = await client
+        .from('anglers_membership')
+        .update({
+          waiver_signed: true,
+          waiver_method: method,
+          waiver_signed_at: new Date().toISOString()
+        })
+        .eq('id', memberId);
+
+      if (error) {
+        alert('Error updating waiver: ' + error.message);
+        return;
+      }
+
+      await loadMembers();
     }
 
     function viewDigitalCard(memberId) {
@@ -444,6 +537,15 @@
       document.getElementById('cardDisplayCity').innerText = `${m.city || 'Florida'}, ${m.state || 'FL'}`;
       document.getElementById('cardDisplayJoined').innerText = m.joined_date;
       document.getElementById('cardDisplayExpires').innerText = m.expires_date;
+
+      const waiverElem = document.getElementById('cardDisplayWaiver');
+      if (m.waiver_signed) {
+        waiverElem.innerText = `WAIVER: ✅ SIGNED (${(m.waiver_method || 'Online').toUpperCase()})`;
+        waiverElem.className = 'text-[10px] font-mono pt-1 text-emerald-400 font-bold';
+      } else {
+        waiverElem.innerText = 'WAIVER: ⚠️ SIGNATURE REQUIRED AT CHECK-IN';
+        waiverElem.className = 'text-[10px] font-mono pt-1 text-amber-400 font-bold';
+      }
 
       const today = new Date().toISOString().split('T')[0];
       const isExpired = m.expires_date < today;
@@ -503,6 +605,13 @@
       document.getElementById('editJoinedDate').value = m.joined_date || '';
       document.getElementById('editExpiresDate').value = m.expires_date || '';
 
+      const waiverSelect = document.getElementById('editWaiverStatus');
+      if (m.waiver_signed) {
+        waiverSelect.value = m.waiver_method || 'Online';
+      } else {
+        waiverSelect.value = 'unsigned';
+      }
+
       document.getElementById('editMemberModal').classList.remove('hidden');
     }
     function closeEditMemberModal() {
@@ -524,6 +633,14 @@
       const state = document.getElementById('editState').value.trim();
       const joined = document.getElementById('editJoinedDate').value;
       const expires = document.getElementById('editExpiresDate').value;
+      const waiverChoice = document.getElementById('editWaiverStatus').value;
+
+      const isSigned = waiverChoice !== 'unsigned';
+      const waiverMethod = isSigned ? waiverChoice : null;
+      const existing = allMembers.find(item => item.id === id);
+      const waiverSignedAt = isSigned 
+        ? (existing && existing.waiver_signed_at ? existing.waiver_signed_at : new Date().toISOString())
+        : null;
 
       const btn = document.getElementById('saveEditBtn');
       btn.disabled = true;
@@ -538,7 +655,10 @@
           city: city || null,
           state: state || 'FL',
           joined_date: joined,
-          expires_date: expires
+          expires_date: expires,
+          waiver_signed: isSigned,
+          waiver_method: waiverMethod,
+          waiver_signed_at: waiverSignedAt
         })
         .eq('id', id);
 
@@ -568,6 +688,9 @@
       const email = document.getElementById('mEmail').value.trim();
       const city = document.getElementById('mCity').value.trim();
       const state = document.getElementById('mState').value.trim();
+      const waiverChoice = document.getElementById('mWaiverStatus').value;
+
+      const isSigned = waiverChoice !== 'unsigned';
       const btn = document.getElementById('saveMemberBtn');
 
       btn.disabled = true;
@@ -581,7 +704,10 @@
           phone: phone || null,
           email: email || null,
           city: city || null,
-          state: state || 'FL'
+          state: state || 'FL',
+          waiver_signed: isSigned,
+          waiver_method: isSigned ? waiverChoice : null,
+          waiver_signed_at: isSigned ? new Date().toISOString() : null
         }])
         .select()
         .single();
