@@ -30,34 +30,36 @@
     <div class="flex justify-between items-center px-1">
       <div class="flex items-center gap-3">
         <!-- LOGO BADGE CONTAINER -->
-        <div class="relative flex items-center justify-center h-16 w-16 lg:h-20 lg:w-20 shrink-0 bg-slate-950 rounded-xl p-1 border border-slate-800 shadow-lg">
-          <!-- Weekend Warrior Logo (Default display) -->
-          <img 
-            id="wwLogo" 
-            src="IMG_6003.jpeg" 
-            alt="Weekend Warrior Series" 
-            class="h-full w-full object-contain filter drop-shadow-[0_2px_8px_rgba(239,68,68,0.5)] block" 
-          />
-          <!-- Standard AAFL Logo -->
+        <div class="relative flex items-center justify-center h-16 w-16 lg:h-20 lg:w-20 shrink-0 bg-white rounded-xl p-1 border border-slate-700 shadow-lg overflow-hidden">
+          <!-- Standard AAFL Logo (Default visible) -->
           <img 
             id="aaflLogo" 
             src="IMG_5884.jpeg" 
-            alt="AAFL" 
-            class="h-full w-full object-contain filter drop-shadow-[0_2px_8px_rgba(59,130,246,0.5)] hidden" 
+            onerror="handleLogoFallback(this)"
+            alt="American Anglers Fishing League" 
+            class="h-full w-full object-contain filter drop-shadow-[0_2px_6px_rgba(30,58,138,0.35)]" 
+          />
+          <!-- Weekend Warrior Logo -->
+          <img 
+            id="wwLogo" 
+            src="IMG_6003.jpeg" 
+            onerror="this.style.display='none'; document.getElementById('aaflLogo').classList.remove('hidden');"
+            alt="Weekend Warrior Series" 
+            class="h-full w-full object-contain filter drop-shadow-[0_2px_8px_rgba(239,68,68,0.5)] hidden" 
           />
         </div>
 
         <div>
           <div class="flex items-center gap-2">
-            <span id="seriesBadge" class="text-[9px] font-mono font-black uppercase px-2 py-0.5 rounded bg-red-600 text-white tracking-widest">
-              AAFL - WEEKEND WARRIOR SERIES
+            <span id="seriesBadge" class="text-[9px] font-mono font-black uppercase px-2 py-0.5 rounded bg-blue-600 text-white tracking-widest">
+              AMERICAN ANGLERS FISHING LEAGUE
             </span>
             <span id="divisionBadge" class="hidden text-[9px] font-mono font-black uppercase px-2 py-0.5 rounded bg-amber-500 text-slate-950 tracking-wider">
               DIV
             </span>
           </div>
           <h1 id="jumboTitle" class="text-xl lg:text-2xl font-black text-white uppercase tracking-wider leading-tight mt-0.5">
-            LAKE FORK CHAMPIONSHIP 2026
+            AAFL OFFICIAL WEIGH-IN STAGE
           </h1>
           <p id="jumboSubtitle" class="text-[10px] font-mono text-slate-400 uppercase">
             OFFICIAL WEIGH-IN STAGE • CERTIFIED DIGITAL SCALES
@@ -207,6 +209,21 @@
 
     let currentTournament = null;
 
+    // Fallback handler in case GitHub filename differs in case or extension
+    const LOGO_CANDIDATES = ['IMG_5884.jpeg', 'img_5884.jpeg', 'IMG_5884.jpg', 'IMG_5884.png', 'logo.png'];
+    let logoAttemptIdx = 0;
+
+    function handleLogoFallback(imgEl) {
+      logoAttemptIdx++;
+      if (logoAttemptIdx < LOGO_CANDIDATES.length) {
+        imgEl.src = LOGO_CANDIDATES[logoAttemptIdx];
+      } else {
+        // Render clean typographic AAFL badge if image file is not yet uploaded to repo
+        imgEl.style.display = 'none';
+        imgEl.parentElement.innerHTML = '<div class="text-center leading-none"><span class="font-black text-blue-950 text-base tracking-tighter block">AAFL</span><span class="text-[7px] font-bold text-red-600 uppercase">FISHING</span></div>';
+      }
+    }
+
     function getTargetTournamentId() {
       const p = new URLSearchParams(window.location.search);
       return p.get('tid') || localStorage.getItem('aafl_active_tid');
@@ -261,24 +278,22 @@
       const trailText = (tourn.trail_series || '').toLowerCase();
       const titleText = (tourn.title || '').toLowerCase();
 
-      // Check if tournament belongs to Weekend Warrior Series
-      const isWW = trailText.includes('weekend warrior') || 
-                   titleText.includes('weekend warrior') || 
-                   (!trailText && !tourn.division);
+      // Only show Weekend Warrior logo when explicitly a Weekend Warrior event
+      const isWW = trailText.includes('weekend warrior') || titleText.includes('weekend warrior');
 
       const wwLogo = document.getElementById('wwLogo');
       const aaflLogo = document.getElementById('aaflLogo');
       const seriesBadge = document.getElementById('seriesBadge');
 
-      if (isWW) {
-        wwLogo.style.display = 'block';
-        aaflLogo.style.display = 'none';
+      if (isWW && wwLogo && wwLogo.style.display !== 'none') {
+        wwLogo.classList.remove('hidden');
+        if (aaflLogo) aaflLogo.classList.add('hidden');
         seriesBadge.innerText = 'AAFL - WEEKEND WARRIOR SERIES';
         seriesBadge.className = 'text-[9px] font-mono font-black uppercase px-2 py-0.5 rounded bg-red-600 text-white tracking-widest';
       } else {
-        wwLogo.style.display = 'none';
-        aaflLogo.style.display = 'block';
-        seriesBadge.innerText = (tourn.trail_series || 'AAFL TOURNAMENT TRAIL').toUpperCase();
+        if (wwLogo) wwLogo.classList.add('hidden');
+        if (aaflLogo) aaflLogo.classList.remove('hidden');
+        seriesBadge.innerText = (tourn.trail_series || 'AMERICAN ANGLERS FISHING LEAGUE').toUpperCase();
         seriesBadge.className = 'text-[9px] font-mono font-black uppercase px-2 py-0.5 rounded bg-blue-600 text-white tracking-widest';
       }
 
@@ -369,11 +384,7 @@
           return;
         }
 
-        if (data.type === 'TOURNAMENT_SYNC') {
-          loadInitialTournament();
-        }
-
-        if (data.type === 'ACTIVE_TOURNAMENT_CHANGED') {
+        if (data.type === 'TOURNAMENT_SYNC' || data.type === 'ACTIVE_TOURNAMENT_CHANGED') {
           loadInitialTournament();
         }
 
