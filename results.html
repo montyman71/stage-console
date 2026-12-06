@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>AAFL Official Tournament Results & Wix Embed Hub</title>
+  <title>AAFL Official Tournament Results & Season Points Standings</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -11,86 +11,191 @@
 
   <div class="max-w-6xl mx-auto space-y-6">
 
-    <!-- TOP HEADER & CONTROLS -->
+    <!-- AAFL FINALIZED & LOCKED SEAL -->
+    <div id="resultsAaflLockBanner" class="hidden bg-gradient-to-r from-emerald-950 via-slate-900 to-emerald-950 border-2 border-emerald-500 p-4 rounded-xl shadow-2xl flex flex-wrap justify-between items-center gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-emerald-500/20 border border-emerald-400 flex items-center justify-center text-2xl shrink-0">
+          🔒
+        </div>
+        <div>
+          <div class="text-xs font-black uppercase tracking-widest text-emerald-400">Official Certified Archive</div>
+          <div id="resultsLockHeadline" class="text-base md:text-lg font-black text-white uppercase">
+            FINALIZED BY AAFL (HENRY MONTGOMERY) — CANNOT BE CHANGED OR EDITED
+          </div>
+          <div id="resultsLockSubtext" class="text-[11px] font-mono text-emerald-300/90">
+            Event funds settled & verified • Official results & season points locked
+          </div>
+        </div>
+      </div>
+      <span class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-mono font-black text-xs uppercase tracking-wider">
+        LOCKED & VERIFIED
+      </span>
+    </div>
+
+    <!-- TOP BAR -->
     <div class="flex flex-wrap justify-between items-center bg-slate-900 border border-slate-800 p-5 rounded-xl shadow-xl gap-4">
       <div>
         <div class="flex items-center gap-2">
-          <span id="resultTrailBadge" class="text-xs font-mono font-bold px-2 py-0.5 rounded uppercase bg-blue-500/20 text-blue-300 border border-blue-500/40">AAFL TRAIL</span>
-          <span id="resultDivisionBadge" class="hidden text-xs font-mono font-bold px-2 py-0.5 rounded uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40">DIVISION</span>
-          <span id="adminBadge" class="hidden text-[10px] font-mono font-bold bg-purple-500/20 text-purple-400 border border-purple-500/30 px-2 py-0.5 rounded">★ ADMIN VIEW</span>
+          <span class="text-xs font-black uppercase text-amber-400 tracking-widest">American Anglers Fishing League</span>
+          <span id="resultsStatusPill" class="hidden text-[10px] font-mono font-bold px-2 py-0.5 rounded uppercase">STATUS</span>
         </div>
-        <h1 id="resultTitle" class="text-2xl font-black text-white uppercase mt-1">OFFICIAL TOURNAMENT STANDINGS</h1>
-        <p id="resultMeta" class="text-xs font-mono text-slate-400 mt-0.5">Certified Final Standings, 200-Pt System & Payout Audit</p>
+        <h1 id="resultTitle" class="text-2xl font-black text-white uppercase mt-0.5">OFFICIAL TOURNAMENT STANDINGS</h1>
+        <p id="resultMeta" class="text-xs font-mono text-slate-400 mt-1">Certified Final Standings, Payouts & Season Points</p>
       </div>
 
-      <!-- ACTION CONTROLS & SELECTOR -->
-      <div class="flex flex-wrap items-center gap-2">
-        <div class="flex items-center gap-1.5 bg-slate-950 border border-slate-700 px-3 py-1.5 rounded-lg">
-          <span class="text-[11px] font-bold text-slate-400 uppercase">Select Event:</span>
-          <select id="tournamentSelect" onchange="switchTournament(this.value)" class="bg-transparent text-white font-bold text-xs focus:outline-none cursor-pointer">
-            <option value="">Loading events...</option>
-          </select>
-        </div>
-
+      <div class="flex flex-wrap gap-2">
         <button onclick="copyWixCode()" class="px-4 py-2.5 bg-purple-600 hover:bg-purple-500 text-white font-black text-xs rounded-lg shadow-lg flex items-center gap-1.5 transition">
-          <span>🌐 Copy Wix Embed</span>
+          <span>🌐 Copy Wix HTML Embed</span>
         </button>
         <button onclick="window.print()" class="px-3.5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-lg border border-slate-700">
           🖨️ Print
         </button>
-        <a id="linkStage" href="index.html" class="px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-lg">
-          ← Stage Console
+        <a id="auditLink" href="audit.html" class="px-3.5 py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white font-black text-xs rounded-lg">
+          🏁 Audit & Lock
         </a>
-        <a id="linkRegister" href="register.html" class="px-3.5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-lg">
-          Registration
+        <a id="backToStageLink" href="index.html" class="px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-lg">
+          ← Stage
         </a>
       </div>
     </div>
 
-    <!-- SUMMARY CARDS -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-      <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
-        <span class="text-[11px] font-bold text-slate-400 uppercase">Field Size</span>
-        <div id="cardField" class="text-2xl font-mono font-black text-white mt-1">0 Boats</div>
+    <!-- VIEW MODE TABS -->
+    <div class="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-3">
+      <button id="tabEvent" onclick="switchView('event')" class="px-4 py-2 rounded-xl font-black text-xs uppercase bg-blue-600 text-white shadow">
+        🏆 Current Event Results
+      </button>
+      <button id="tabBctDiv" onclick="switchView('bct-div')" class="px-4 py-2 rounded-xl font-black text-xs uppercase bg-slate-900 text-slate-400 border border-slate-800 hover:text-white">
+        🎣 BCT Points (By Division)
+      </button>
+      <button id="tabBctYear" onclick="switchView('bct-year')" class="px-4 py-2 rounded-xl font-black text-xs uppercase bg-slate-900 text-slate-400 border border-slate-800 hover:text-white">
+        🌟 BCT Yearly Total (All Divisions)
+      </button>
+      <button id="tabWW" onclick="switchView('ww')" class="px-4 py-2 rounded-xl font-black text-xs uppercase bg-slate-900 text-slate-400 border border-slate-800 hover:text-white">
+        🚤 Weekend Warrior Points (Separate)
+      </button>
+    </div>
+
+    <!-- PANEL 1: EVENT RESULTS -->
+    <div id="panelEvent" class="space-y-6">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
+          <span class="text-[11px] font-bold text-slate-400 uppercase">Paying Entries</span>
+          <div id="cardField" class="text-2xl font-mono font-black text-white mt-1">0 Entries</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
+          <span class="text-[11px] font-bold text-emerald-400 uppercase">Champion Net Wt</span>
+          <div id="cardWinningWeight" class="text-2xl font-mono font-black text-emerald-400 mt-1">0.00 lbs</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
+          <span class="text-[11px] font-bold text-amber-400 uppercase">Overall Big Bass</span>
+          <div id="cardBigBass" class="text-2xl font-mono font-black text-amber-400 mt-1">0.00 lbs</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
+          <span class="text-[11px] font-bold text-blue-400 uppercase">Total Net Bag</span>
+          <div id="cardTotalWeight" class="text-2xl font-mono font-black text-blue-400 mt-1">0.00 lbs</div>
+        </div>
       </div>
-      <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
-        <span class="text-[11px] font-bold text-emerald-400 uppercase">Champion Net Wt</span>
-        <div id="cardWinningWeight" class="text-2xl font-mono font-black text-emerald-400 mt-1">0.00 lbs</div>
-      </div>
-      <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
-        <span class="text-[11px] font-bold text-amber-400 uppercase">Overall Big Bass (+5 Pts)</span>
-        <div id="cardBigBass" class="text-2xl font-mono font-black text-amber-400 mt-1">0.00 lbs</div>
-      </div>
-      <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
-        <span class="text-[11px] font-bold text-blue-400 uppercase">Total Net Bag</span>
-        <div id="cardTotalWeight" class="text-2xl font-mono font-black text-blue-400 mt-1">0.00 lbs</div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl space-y-4">
+        <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+          <h2 class="text-base font-black text-white uppercase tracking-wider">🏆 Certified Final Results & Event Points</h2>
+          <span id="payoutNotice" class="text-xs text-amber-400 font-bold font-mono">Official AAFL Purse Tier Applied</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="text-[11px] uppercase text-slate-400 border-b border-slate-800 font-mono">
+                <th class="py-3 pl-2">Rank</th>
+                <th class="py-3">Boat # / Angler Entry</th>
+                <th class="py-3 text-right">Gross Wt</th>
+                <th class="py-3 text-right">Dead Pen</th>
+                <th class="py-3 text-right font-black text-emerald-400">Official Net</th>
+                <th class="py-3 text-right text-amber-400">Big Bass</th>
+                <th class="py-3 text-right text-emerald-300">Prize Payout</th>
+                <th class="py-3 text-right pr-2 text-cyan-300">Points</th>
+              </tr>
+            </thead>
+            <tbody id="resultsTableBody" class="divide-y divide-slate-800 font-mono">
+              <tr><td colspan="8" class="py-8 text-center text-slate-500">Loading verified results...</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
 
-    <!-- CERTIFIED STANDINGS TABLE -->
-    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl space-y-4">
-      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
-        <h2 class="text-base font-black text-white uppercase tracking-wider">🏆 Certified Final Results & Official Points</h2>
-        <span id="payoutNotice" class="text-xs text-amber-400 font-bold font-mono">200-Point Scale Applied (+5 BB Bonus)</span>
+    <!-- PANEL 2: BCT DIVISION STANDINGS -->
+    <div id="panelBctDiv" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl space-y-4">
+      <div class="flex flex-wrap justify-between items-center border-b border-slate-800 pb-3 gap-3">
+        <div>
+          <h2 class="text-base font-black text-amber-400 uppercase tracking-wider">🎣 Blue Collar Trail — Division Standings</h2>
+          <p class="text-xs text-slate-400 font-mono">Each BCT division is tracked separately</p>
+        </div>
+        <select id="bctDivisionFilter" onchange="renderBctDivisionTable()" class="bg-slate-950 border border-amber-500/40 text-white text-xs font-bold p-2 rounded-lg focus:outline-none">
+          <option value="ALL">All Divisions (Grouped)</option>
+        </select>
       </div>
-
       <div class="overflow-x-auto">
         <table class="w-full text-left text-sm">
           <thead>
             <tr class="text-[11px] uppercase text-slate-400 border-b border-slate-800 font-mono">
               <th class="py-3 pl-2">Rank</th>
-              <th class="py-3">Boat # / Angler Team</th>
-              <th class="py-3 text-right">Gross Wt</th>
-              <th class="py-3 text-right">Dead Pen</th>
-              <th class="py-3 text-right font-black text-emerald-400">Official Net</th>
-              <th class="py-3 text-right text-amber-400">Big Bass</th>
-              <th class="py-3 text-right text-cyan-400 font-bold">AOY Points</th>
-              <th class="py-3 text-right pr-2 font-bold text-emerald-300">Prize Payout</th>
+              <th class="py-3">Division</th>
+              <th class="py-3">Angler</th>
+              <th class="py-3">Member ID</th>
+              <th class="py-3 text-right">Events</th>
+              <th class="py-3 text-right">Total Wt</th>
+              <th class="py-3 text-right pr-2 text-amber-400">Division Pts</th>
             </tr>
           </thead>
-          <tbody id="resultsTableBody" class="divide-y divide-slate-800 font-mono">
-            <tr><td colspan="8" class="py-8 text-center text-slate-500">Loading verified results...</td></tr>
-          </tbody>
+          <tbody id="bctDivTableBody" class="divide-y divide-slate-800 font-mono text-xs"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PANEL 3: BCT YEARLY OVERALL TOTAL -->
+    <div id="panelBctYear" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl space-y-4">
+      <div class="border-b border-slate-800 pb-3">
+        <h2 class="text-base font-black text-emerald-400 uppercase tracking-wider">🌟 Blue Collar Trail — Combined Yearly Total</h2>
+        <p class="text-xs text-slate-400 font-mono">Combines all BCT points earned by an angler across any BCT division fished this year</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead>
+            <tr class="text-[11px] uppercase text-slate-400 border-b border-slate-800 font-mono">
+              <th class="py-3 pl-2">Overall Rank</th>
+              <th class="py-3">Angler</th>
+              <th class="py-3">Member ID</th>
+              <th class="py-3">Divisions Fished</th>
+              <th class="py-3 text-right">BCT Events</th>
+              <th class="py-3 text-right">Total Wt</th>
+              <th class="py-3 text-right pr-2 text-emerald-400">Yearly BCT Pts</th>
+            </tr>
+          </thead>
+          <tbody id="bctYearTableBody" class="divide-y divide-slate-800 font-mono text-xs"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PANEL 4: WEEKEND WARRIOR SEPARATE STANDINGS -->
+    <div id="panelWW" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl space-y-4">
+      <div class="border-b border-slate-800 pb-3">
+        <h2 class="text-base font-black text-blue-400 uppercase tracking-wider">🚤 Weekend Warrior Series — Season Points</h2>
+        <p class="text-xs text-slate-400 font-mono">Tracked completely separately from Blue Collar Trail standings</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead>
+            <tr class="text-[11px] uppercase text-slate-400 border-b border-slate-800 font-mono">
+              <th class="py-3 pl-2">WW Rank</th>
+              <th class="py-3">Team / Angler</th>
+              <th class="py-3">Member ID</th>
+              <th class="py-3 text-right">Events</th>
+              <th class="py-3 text-right">Total Wt</th>
+              <th class="py-3 text-right pr-2 text-blue-400">WW Points</th>
+            </tr>
+          </thead>
+          <tbody id="wwTableBody" class="divide-y divide-slate-800 font-mono text-xs"></tbody>
         </table>
       </div>
     </div>
@@ -103,28 +208,97 @@
     const client = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let currentTournament = null;
+    let totalRegisteredEntries = 0;
     let finalStandings = [];
-    let allTournaments = [];
+    let bctDivRows = [];
+    let bctYearRows = [];
+    let wwRows = [];
 
-    const SCALE_PRESETS = {
-      1: [1.00],
-      2: [0.65, 0.35],
-      3: [0.50, 0.30, 0.20],
-      4: [0.45, 0.28, 0.17, 0.10],
-      5: [0.40, 0.25, 0.16, 0.11, 0.08],
-      7: [0.35, 0.22, 0.14, 0.10, 0.08, 0.06, 0.05],
-      10: [0.30, 0.18, 0.12, 0.09, 0.08, 0.07, 0.06, 0.04, 0.03, 0.03]
-    };
+    function switchView(view) {
+      const views = {
+        'event': ['panelEvent', 'tabEvent', 'bg-blue-600'],
+        'bct-div': ['panelBctDiv', 'tabBctDiv', 'bg-amber-600'],
+        'bct-year': ['panelBctYear', 'tabBctYear', 'bg-emerald-600'],
+        'ww': ['panelWW', 'tabWW', 'bg-indigo-600']
+      };
 
-    function getTier(count) {
-      if (count <= 1) return SCALE_PRESETS[1];
-      if (count <= 5) return SCALE_PRESETS[1];
-      if (count <= 10) return SCALE_PRESETS[2];
-      if (count <= 20) return SCALE_PRESETS[3];
-      if (count <= 35) return SCALE_PRESETS[4];
-      if (count <= 50) return SCALE_PRESETS[5];
-      if (count <= 75) return SCALE_PRESETS[7];
-      return SCALE_PRESETS[10];
+      Object.entries(views).forEach(([key, [panelId, btnId, activeBg]]) => {
+        const panel = document.getElementById(panelId);
+        const btn = document.getElementById(btnId);
+        if (key === view) {
+          panel.classList.remove('hidden');
+          btn.className = `px-4 py-2 rounded-xl font-black text-xs uppercase ${activeBg} text-white shadow`;
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'px-4 py-2 rounded-xl font-black text-xs uppercase bg-slate-900 text-slate-400 border border-slate-800 hover:text-white';
+        }
+      });
+    }
+
+    function computeEventPoints(rankIndex, netWeight, tourn) {
+      const hasFish = parseFloat(netWeight) > 0;
+      const isWW = tourn && (tourn.trail_series === 'AAFL - Weekend Warrior Series' || (tourn.title && tourn.title.toLowerCase().includes('weekend warrior')));
+      if (isWW) return hasFish ? Math.max(50, 200 - (rankIndex * 2)) : 25;
+      return hasFish ? Math.max(20, 100 - (rankIndex * 2)) : 10;
+    }
+
+    // BCT Unified 1-in-6 Payout Engine Only
+    function computeBctPayouts(totalEntries) {
+      if (totalEntries <= 0) return [];
+      const netPurse = totalEntries * 65.00;
+      const placesPaid = totalEntries < 6 ? 1 : Math.floor(totalEntries / 6) + 1;
+      if (placesPaid === 1) return [netPurse];
+      if (placesPaid === 2) {
+        const second = Math.max(80.0, Math.round((netPurse * 0.35) / 5.0) * 5.0);
+        return [netPurse - second, second];
+      }
+      const minCheck = 80.0;
+      const remPlaces = placesPaid - 1;
+      let weights = [];
+      for (let i = 0; i < remPlaces; i++) weights.push(Math.pow(remPlaces - i, 1.75));
+      const sumWeights = weights.reduce((a, b) => a + b, 0);
+      const w2nd = weights[0] / sumWeights;
+      let targetFirst = Math.max(Math.round((netPurse * 0.33) / 10.0) * 10.0, minCheck * 2.5);
+      if (minCheck + ((netPurse - targetFirst) - (remPlaces * minCheck)) * w2nd >= targetFirst) {
+        targetFirst = Math.round((netPurse * 0.48) / 10.0) * 10.0;
+      }
+      const remPurse = netPurse - targetFirst;
+      const surplus = remPurse - (remPlaces * minCheck);
+      let lowerPlaces = weights.map(w => Math.round((minCheck + (surplus * (w / sumWeights))) / 5.0) * 5.0);
+      lowerPlaces[0] += (netPurse - (targetFirst + lowerPlaces.reduce((a, b) => a + b, 0)));
+      return [targetFirst, ...lowerPlaces];
+    }
+
+    // Weekend Warrior Top 20% Payout Engine Only
+    function computeWeekendWarriorPayouts(totalBoats) {
+      if (totalBoats <= 0) return [];
+      const minPayout = totalBoats > 75 ? 450.0 : 350.0;
+      const netPurse = totalBoats * 350.0 * 0.80;
+      const placesPaid = Math.max(1, Math.round(totalBoats * 0.20));
+      if (placesPaid === 1) return [netPurse];
+      if (placesPaid === 2) return [netPurse - minPayout, minPayout];
+      const lastPlace = minPayout;
+      const nMid = placesPaid - 2;
+      let targetFirst = totalBoats * 100.0;
+      const remForMid = netPurse - targetFirst - lastPlace;
+      if (nMid > 0) {
+        let decayWeights = [];
+        for (let i = 0; i < nMid; i++) decayWeights.push(Math.pow(nMid - i, 1.45));
+        const sumW = decayWeights.reduce((a, b) => a + b, 0);
+        if (minPayout + (remForMid - nMid * minPayout) * (decayWeights[0] / sumW) >= targetFirst) {
+          targetFirst = (netPurse - lastPlace) * 0.55;
+        }
+      }
+      const maxFirst = netPurse - (placesPaid - 1) * minPayout;
+      const firstPlace = Math.round(Math.min(maxFirst, targetFirst) / 25.0) * 25.0;
+      const remPurse = netPurse - firstPlace - lastPlace;
+      const surplus = remPurse - (nMid * minPayout);
+      let decayWeights = [];
+      for (let i = 0; i < nMid; i++) decayWeights.push(Math.pow(nMid - i, 1.45));
+      const weightSum = decayWeights.reduce((a, b) => a + b, 0);
+      let midPayouts = decayWeights.map(w => Math.round((minPayout + (surplus * (w / weightSum))) / 25.0) * 25.0);
+      midPayouts[0] += (netPurse - (firstPlace + lastPlace + midPayouts.reduce((a, b) => a + b, 0)));
+      return [firstPlace, ...midPayouts, lastPlace];
     }
 
     function getTargetTournamentId() {
@@ -133,147 +307,126 @@
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
-      await loadTournamentList();
       await loadTournamentResults();
+      await loadSeasonPointsStandings();
     });
-
-    async function loadTournamentList() {
-      const { data } = await client
-        .from('tournaments')
-        .select('*')
-        .order('event_date', { ascending: false });
-
-      allTournaments = data || [];
-      const sel = document.getElementById('tournamentSelect');
-      sel.innerHTML = '';
-
-      if (allTournaments.length === 0) {
-        sel.innerHTML = '<option value="">No events recorded</option>';
-        return;
-      }
-
-      const targetId = getTargetTournamentId();
-      allTournaments.forEach(t => {
-        const opt = document.createElement('option');
-        opt.value = t.id;
-        const divText = t.division ? ` [${t.division}]` : '';
-        opt.innerText = `${t.trail_series || 'AAFL'}: ${t.title}${divText} (${t.event_date || 'TBD'})`;
-        if (targetId === t.id || (!targetId && t.is_active)) {
-          opt.selected = true;
-        }
-        sel.appendChild(opt);
-      });
-    }
-
-    function switchTournament(tournamentId) {
-      if (!tournamentId) return;
-      localStorage.setItem('aafl_active_tid', tournamentId);
-      
-      const newUrl = new URL(window.location.href);
-      newUrl.searchParams.set('tid', tournamentId);
-      window.history.replaceState({}, '', newUrl);
-
-      loadTournamentResults();
-    }
 
     async function loadTournamentResults() {
       const targetId = getTargetTournamentId();
-
-      if (allTournaments.length > 0) {
-        currentTournament = allTournaments.find(t => t.id === targetId) || allTournaments[0];
+      let query = client.from('tournaments').select('*');
+      if (targetId) {
+        query = query.eq('id', targetId);
       } else {
-        const { data } = await client
-          .from('tournaments')
-          .select('*')
-          .order('event_date', { ascending: false })
-          .limit(1);
-        if (data && data.length > 0) currentTournament = data[0];
+        query = query.eq('is_active', true).order('created_at', { ascending: false });
       }
+      const { data: tData } = await query.limit(1);
 
-      if (!currentTournament) {
-        document.getElementById('resultTitle').innerText = 'NO TOURNAMENT RESULTS AVAILABLE';
-        document.getElementById('resultsTableBody').innerHTML = '<tr><td colspan="8" class="py-8 text-center text-slate-500">No events found.</td></tr>';
+      if (!tData || tData.length === 0) {
+        document.getElementById('resultTitle').innerText = 'NO ACTIVE TOURNAMENT RECORD';
         return;
       }
 
-      localStorage.setItem('aafl_active_tid', currentTournament.id);
+      currentTournament = tData[0];
+      document.getElementById('backToStageLink').href = `index.html?tid=${currentTournament.id}`;
+      document.getElementById('auditLink').href = `audit.html?tid=${currentTournament.id}`;
+      document.getElementById('resultTitle').innerText = currentTournament.title.toUpperCase();
+      document.getElementById('resultMeta').innerText = `Venue: ${currentTournament.lake_name || 'Tournament Water'} | Certified Date: ${currentTournament.event_date}`;
 
-      document.getElementById('linkStage').href = `index.html?tid=${currentTournament.id}`;
-      document.getElementById('linkRegister').href = `register.html?tid=${currentTournament.id}`;
+      // Show permanent AAFL (Henry Montgomery) lock banner & badge when locked
+      const statusPill = document.getElementById('resultsStatusPill');
+      if (currentTournament.aafl_locked) {
+        const banner = document.getElementById('resultsAaflLockBanner');
+        banner.classList.remove('hidden');
+        const lockDate = currentTournament.aafl_locked_at
+          ? new Date(currentTournament.aafl_locked_at).toLocaleString()
+          : '';
+        document.getElementById('resultsLockHeadline').innerText =
+          `FINALIZED BY AAFL (HENRY MONTGOMERY) — CANNOT BE CHANGED OR EDITED`;
+        document.getElementById('resultsLockSubtext').innerText =
+          `AAFL Remittance Paid & Event Locked${lockDate ? ` on ${lockDate}` : ''} • Official Results & Points Permanently Archived`;
 
-      // Update Trail & Division Badges
-      const trailBadge = document.getElementById('resultTrailBadge');
-      trailBadge.innerText = currentTournament.trail_series || 'AAFL';
-      
-      const divBadge = document.getElementById('resultDivisionBadge');
-      if (currentTournament.division) {
-        divBadge.innerText = currentTournament.division;
-        divBadge.classList.remove('hidden');
-      } else {
-        divBadge.classList.add('hidden');
+        statusPill.innerText = '🔒 FINALIZED BY AAFL (HENRY MONTGOMERY)';
+        statusPill.className = 'text-[10px] font-mono font-bold px-2.5 py-0.5 rounded uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400';
+        statusPill.classList.remove('hidden');
+      } else if (currentTournament.is_finalized) {
+        statusPill.innerText = '⏳ DIRECTOR FINALIZED • AWAITING AAFL LOCK';
+        statusPill.className = 'text-[10px] font-mono font-bold px-2.5 py-0.5 rounded uppercase bg-blue-500/20 text-blue-300 border border-blue-500/40';
+        statusPill.classList.remove('hidden');
       }
 
-      document.getElementById('resultTitle').innerText = currentTournament.title.toUpperCase();
-      document.getElementById('resultMeta').innerText = `Venue: ${currentTournament.lake_name || 'Tournament Water'} • Date: ${currentTournament.event_date || 'Certified Day'}`;
+      const { data: pData } = await client
+        .from('tournament_participants')
+        .select('*')
+        .eq('tournament_id', currentTournament.id);
 
-      const { data: rData } = await client
-        .from('official_tournament_final_results')
+      const participantsList = pData || [];
+      totalRegisteredEntries = participantsList.length;
+
+      const { data: wData } = await client
+        .from('official_stage_weights')
         .select('*')
         .eq('tournament_id', currentTournament.id)
-        .order('final_net_weight_lbs', { ascending: false });
+        .order('net_weight', { ascending: false });
 
-      finalStandings = rData || [];
+      const weightsList = wData || [];
+
+      finalStandings = weightsList.map(w => {
+        const p = participantsList.find(item => item.id === w.participant_id);
+        return {
+          angler_team: p ? p.display_name : 'Verified Angler',
+          total_gross_lbs: parseFloat(w.gross_weight || w.gross_weight_lbs || 0),
+          total_dead_penalty_lbs: parseFloat(w.dead_penalty || 0),
+          final_net_weight_lbs: parseFloat(w.net_weight || w.net_weight_lbs || 0),
+          tournament_big_bass_lbs: parseFloat(w.big_bass_weight || w.big_bass_weight_lbs || 0)
+        };
+      }).sort((a, b) => {
+        if (b.final_net_weight_lbs !== a.final_net_weight_lbs) {
+          return b.final_net_weight_lbs - a.final_net_weight_lbs;
+        }
+        return b.tournament_big_bass_lbs - a.tournament_big_bass_lbs;
+      });
+
       renderFinalResults();
     }
 
     function renderFinalResults() {
       const tbody = document.getElementById('resultsTableBody');
-      const totalField = finalStandings.length;
+      const totalWeighed = finalStandings.length;
+      const payingCount = Math.max(totalRegisteredEntries, totalWeighed);
 
-      document.getElementById('cardField').innerText = `${totalField} Boats`;
+      document.getElementById('cardField').innerText = `${payingCount} Entries`;
 
-      if (totalField === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-slate-500">No locked stage weights recorded for this tournament.</td></tr>';
-        document.getElementById('cardWinningWeight').innerText = '0.00 lbs';
-        document.getElementById('cardBigBass').innerText = '0.00 lbs';
-        document.getElementById('cardTotalWeight').innerText = '0.00 lbs';
+      if (totalWeighed === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-slate-500">No locked bags on official record.</td></tr>';
         return;
       }
 
-      const entryFee = parseFloat(currentTournament.entry_fee) || 150.00;
-      const houseCutPct = (parseFloat(currentTournament.house_retention_pct) || 10.00) / 100;
-      const netPurse = (totalField * entryFee) * (1 - houseCutPct);
-      const tier = getTier(totalField);
+      const isBCT = currentTournament.trail_series === 'AAFL - Blue Collar Trail' ||
+                    (currentTournament.title && currentTournament.title.includes('BCT'));
+      const isWW = currentTournament.trail_series === 'AAFL - Weekend Warrior Series' ||
+                   (currentTournament.title && currentTournament.title.toLowerCase().includes('weekend warrior'));
+
+      let dollarPayouts = [];
+      if (isBCT) {
+        dollarPayouts = computeBctPayouts(payingCount);
+        document.getElementById('payoutNotice').innerText = 'BCT 1-in-6 Scale Only • 100-Pt Scale';
+      } else if (isWW) {
+        dollarPayouts = computeWeekendWarriorPayouts(payingCount);
+        document.getElementById('payoutNotice').innerText = 'Weekend Warrior Top 20% Only • 200-Pt Scale';
+      }
 
       let totalPoundage = 0;
       let highestBass = 0;
-
-      // Identify the tournament Big Bass
-      finalStandings.forEach(r => {
-        const bb = parseFloat(r.tournament_big_bass_lbs) || 0;
-        if (bb > highestBass) highestBass = bb;
-      });
-
       tbody.innerHTML = '';
 
       finalStandings.forEach((row, idx) => {
-        const netWt = parseFloat(row.final_net_weight_lbs) || 0;
-        const bbWt = parseFloat(row.tournament_big_bass_lbs) || 0;
+        const netWt = row.final_net_weight_lbs;
+        const bbWt = row.tournament_big_bass_lbs;
         totalPoundage += netWt;
+        if (bbWt > highestBass) highestBass = bbWt;
 
-        // 200-Point Formula
-        let basePts = 50; // default participation points for blank
-        if (netWt > 0) {
-          basePts = Math.max(50, 200 - idx);
-        }
-        const hasBigBassBonus = (bbWt > 0 && bbWt === highestBass);
-        const totalPoints = basePts + (hasBigBassBonus ? 5 : 0);
-
-        // Prize Money
-        let prizeMoney = 0;
-        if (idx < tier.length) {
-          prizeMoney = netPurse * tier[idx];
-        }
+        const prizeMoney = (netWt > 0 && idx < dollarPayouts.length) ? dollarPayouts[idx] : 0;
+        const pts = computeEventPoints(idx, netWt, currentTournament);
 
         const tr = document.createElement('tr');
         tr.className = idx === 0 
@@ -282,24 +435,138 @@
 
         tr.innerHTML = `
           <td class="py-3 pl-2 font-black">${idx === 0 ? '🥇 1st' : idx === 1 ? '🥈 2nd' : idx === 2 ? '🥉 3rd' : `${idx + 1}th`}</td>
-          <td class="py-3 font-bold text-white">${row.angler_team}</td>
-          <td class="py-3 text-right font-mono">${parseFloat(row.total_gross_lbs).toFixed(2)}</td>
-          <td class="py-3 text-right font-mono text-red-400">-${parseFloat(row.total_dead_penalty_lbs).toFixed(2)}</td>
+          <td class="py-3 font-bold text-white font-sans">${row.angler_team}</td>
+          <td class="py-3 text-right font-mono">${row.total_gross_lbs.toFixed(2)}</td>
+          <td class="py-3 text-right font-mono text-red-400">-${row.total_dead_penalty_lbs.toFixed(2)}</td>
           <td class="py-3 text-right font-mono text-emerald-400 font-black">${netWt.toFixed(2)} lbs</td>
-          <td class="py-3 text-right font-mono text-amber-400">
-            ${bbWt > 0 ? `${bbWt.toFixed(2)} lbs${hasBigBassBonus ? '<span class="text-[9px] bg-amber-500/20 text-amber-300 border border-amber-500/40 px-1 py-0.5 rounded font-black">+5 BB</span>' : ''}` : '-'}
-          </td>
-          <td class="py-3 text-right font-mono font-black text-cyan-400 text-sm">
-            ${totalPoints} <span class="text-[10px] font-normal text-slate-400">pts</span>
-          </td>
-          <td class="py-3 text-right pr-2 font-black font-mono text-emerald-400">${prizeMoney > 0 ? `$${prizeMoney.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '-'}</td>
+          <td class="py-3 text-right font-mono text-amber-400">${bbWt > 0 ? `${bbWt.toFixed(2)} lbs` : '-'}</td>
+          <td class="py-3 text-right font-black font-mono text-emerald-400">${prizeMoney > 0 ? `$${prizeMoney.toLocaleString('en-US', { minimumFractionDigits: 2 })}` : '-'}</td>
+          <td class="py-3 text-right pr-2 font-black font-mono text-cyan-300">${pts} pts</td>
         `;
         tbody.appendChild(tr);
       });
 
-      document.getElementById('cardWinningWeight').innerText = `${parseFloat(finalStandings[0].final_net_weight_lbs).toFixed(2)} lbs`;
+      document.getElementById('cardWinningWeight').innerText = `${finalStandings[0].final_net_weight_lbs.toFixed(2)} lbs`;
       document.getElementById('cardBigBass').innerText = `${highestBass.toFixed(2)} lbs`;
       document.getElementById('cardTotalWeight').innerText = `${totalPoundage.toFixed(2)} lbs`;
+    }
+
+    async function loadSeasonPointsStandings() {
+      try {
+        const { data: divData } = await client
+          .from('bct_division_standings')
+          .select('*')
+          .order('division_points', { ascending: false });
+        bctDivRows = divData || [];
+
+        const divSel = document.getElementById('bctDivisionFilter');
+        const uniqueDivs = [...new Set(bctDivRows.map(r => r.division))];
+        divSel.innerHTML = '<option value="ALL">All Divisions (Separate Ranks)</option>';
+        uniqueDivs.forEach(d => {
+          const opt = document.createElement('option');
+          opt.value = d;
+          opt.innerText = `${d} Division`;
+          divSel.appendChild(opt);
+        });
+        renderBctDivisionTable();
+
+        const { data: yearData } = await client
+          .from('bct_yearly_overall_standings')
+          .select('*')
+          .order('yearly_bct_points', { ascending: false });
+        bctYearRows = yearData || [];
+        renderBctYearlyTable();
+
+        const { data: wwData } = await client
+          .from('weekend_warrior_standings')
+          .select('*')
+          .order('ww_points', { ascending: false });
+        wwRows = wwData || [];
+        renderWeekendWarriorTable();
+      } catch (err) {
+        console.warn('Season points load note:', err);
+      }
+    }
+
+    function renderBctDivisionTable() {
+      const tbody = document.getElementById('bctDivTableBody');
+      const selectedDiv = document.getElementById('bctDivisionFilter').value;
+      const filtered = selectedDiv === 'ALL'
+        ? bctDivRows
+        : bctDivRows.filter(r => r.division === selectedDiv);
+
+      tbody.innerHTML = '';
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-500">No finalized BCT division points yet.</td></tr>';
+        return;
+      }
+
+      const divRankCounters = {};
+      filtered.forEach(r => {
+        divRankCounters[r.division] = (divRankCounters[r.division] || 0) + 1;
+        const rank = divRankCounters[r.division];
+        const tr = document.createElement('tr');
+        tr.className = rank === 1 ? 'bg-amber-500/10 text-amber-300 font-bold' : 'text-slate-200';
+        tr.innerHTML = `
+          <td class="py-2.5 pl-2 font-black">#${rank}</td>
+          <td class="py-2.5"><span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">${r.division}</span></td>
+          <td class="py-2.5 font-sans font-bold text-white">${r.angler_name}</td>
+          <td class="py-2.5 text-slate-400">${r.member_number || '-'}</td>
+          <td class="py-2.5 text-right">${r.events_fished}</td>
+          <td class="py-2.5 text-right text-emerald-400">${parseFloat(r.total_weight_lbs || 0).toFixed(2)} lbs</td>
+          <td class="py-2.5 text-right pr-2 font-black text-amber-400">${r.division_points} pts</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderBctYearlyTable() {
+      const tbody = document.getElementById('bctYearTableBody');
+      tbody.innerHTML = '';
+      if (bctYearRows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-500">No finalized BCT yearly points yet.</td></tr>';
+        return;
+      }
+
+      bctYearRows.forEach((r, idx) => {
+        const rank = idx + 1;
+        const tr = document.createElement('tr');
+        tr.className = rank === 1 ? 'bg-emerald-500/10 text-emerald-300 font-bold' : 'text-slate-200';
+        tr.innerHTML = `
+          <td class="py-2.5 pl-2 font-black">${rank === 1 ? '🥇 1st' : rank === 2 ? '🥈 2nd' : rank === 3 ? '🥉 3rd' : `#${rank}`}</td>
+          <td class="py-2.5 font-sans font-bold text-white">${r.angler_name}</td>
+          <td class="py-2.5 text-amber-400">${r.member_number || '-'}</td>
+          <td class="py-2.5 text-slate-300 text-[11px]">${r.divisions_fished}</td>
+          <td class="py-2.5 text-right">${r.total_bct_events}</td>
+          <td class="py-2.5 text-right text-emerald-400">${parseFloat(r.total_weight_lbs || 0).toFixed(2)} lbs</td>
+          <td class="py-2.5 text-right pr-2 font-black text-emerald-400">${r.yearly_bct_points} pts</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderWeekendWarriorTable() {
+      const tbody = document.getElementById('wwTableBody');
+      tbody.innerHTML = '';
+      if (wwRows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-500">No finalized Weekend Warrior points yet.</td></tr>';
+        return;
+      }
+
+      wwRows.forEach((r, idx) => {
+        const rank = idx + 1;
+        const tr = document.createElement('tr');
+        tr.className = rank === 1 ? 'bg-blue-500/10 text-blue-300 font-bold' : 'text-slate-200';
+        tr.innerHTML = `
+          <td class="py-2.5 pl-2 font-black">${rank === 1 ? '🥇 1st' : rank === 2 ? '🥈 2nd' : rank === 3 ? '🥉 3rd' : `#${rank}`}</td>
+          <td class="py-2.5 font-sans font-bold text-white">${r.angler_name}</td>
+          <td class="py-2.5 text-amber-400">${r.member_number || '-'}</td>
+          <td class="py-2.5 text-right">${r.events_fished}</td>
+          <td class="py-2.5 text-right text-emerald-400">${parseFloat(r.total_weight_lbs || 0).toFixed(2)} lbs</td>
+          <td class="py-2.5 text-right pr-2 font-black text-blue-400">${r.ww_points} pts</td>
+        `;
+        tbody.appendChild(tr);
+      });
     }
 
     function copyWixCode() {
@@ -308,62 +575,53 @@
         return;
       }
 
-      const trailHeading = currentTournament.trail_series || 'American Anglers Fishing League';
-      const divisionSub = currentTournament.division ? ` • ${currentTournament.division}` : '';
-
-      let highestBass = 0;
-      finalStandings.forEach(r => {
-        const bb = parseFloat(r.tournament_big_bass_lbs) || 0;
-        if (bb > highestBass) highestBass = bb;
-      });
+      const certLabel = currentTournament.aafl_locked
+        ? 'FINALIZED BY AAFL (HENRY MONTGOMERY)'
+        : 'OFFICIAL CERTIFIED';
 
       const iframeCode = 
 `<div style="width:100%;max-width:960px;margin:0 auto;font-family:Arial,sans-serif;background:#020617;border-radius:12px;padding:20px;border:1px solid #1e293b;color:#f8fafc;">
   <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:12px;margin-bottom:15px;">
     <div>
-      <div style="font-size:11px;font-weight:900;color:#f59e0b;letter-spacing:1px;text-transform:uppercase;">${trailHeading}${divisionSub}</div>
+      <div style="font-size:11px;font-weight:900;color:#f59e0b;letter-spacing:1px;text-transform:uppercase;">American Anglers Fishing League</div>
       <h2 style="margin:2px 0 0 0;font-size:20px;font-weight:900;color:#fff;">${currentTournament.title.toUpperCase()}</h2>
-      <div style="font-size:12px;color:#94a3b8;font-family:monospace;">${currentTournament.lake_name} • ${currentTournament.event_date}</div>
+      <div style="font-size:12px;color:#94a3b8;font-family:monospace;">${currentTournament.lake_name || ''} • ${currentTournament.event_date || ''}</div>
     </div>
-    <div style="background:#0f172a;border:1px solid #1e293b;padding:6px 12px;border-radius:8px;text-align:right;">
-      <span style="font-size:10px;font-weight:bold;color:#10b981;display:block;">OFFICIAL 200-PT SYSTEM</span>
-      <span style="font-size:12px;font-family:monospace;font-weight:bold;color:#cbd5e1;">${finalStandings.length} Boats Weighed</span>
+    <div style="background:#0f172a;border:1px solid #10b981;padding:6px 12px;border-radius:8px;text-align:right;">
+      <span style="font-size:10px;font-weight:bold;color:#10b981;display:block;">${certLabel}</span>
+      <span style="font-size:12px;font-family:monospace;font-weight:bold;color:#cbd5e1;">${finalStandings.length} Entries Weighed</span>
     </div>
   </div>
   <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:left;font-family:monospace;">
     <thead>
       <tr style="border-bottom:1px solid #334155;color:#94a3b8;font-size:11px;text-transform:uppercase;">
         <th style="padding:8px 4px;">Rank</th>
-        <th style="padding:8px 4px;">Angler / Team</th>
+        <th style="padding:8px 4px;">Angler</th>
         <th style="padding:8px 4px;text-align:right;">Net Weight</th>
         <th style="padding:8px 4px;text-align:right;">Big Bass</th>
-        <th style="padding:8px 4px;text-align:right;color:#38bdf8;">AOY Pts</th>
+        <th style="padding:8px 4px;text-align:right;">Points</th>
       </tr>
     </thead>
     <tbody>
-      ${finalStandings.map((r, i) => {
-        const net = parseFloat(r.final_net_weight_lbs) || 0;
-        const bb = parseFloat(r.tournament_big_bass_lbs) || 0;
-        const pts = (net > 0 ? Math.max(50, 200 - i) : 50) + (bb > 0 && bb === highestBass ? 5 : 0);
-        return `
+      ${finalStandings.map((r, i) => `
         <tr style="border-bottom:1px solid #0f172a;${i === 0 ? 'background:rgba(245,158,11,0.1);color:#fde68a;font-weight:bold;' : 'color:#e2e8f0;'}">
           <td style="padding:10px 4px;">${i === 0 ? '🥇 1st' : i === 1 ? '🥈 2nd' : i === 2 ? '🥉 3rd' : `${i + 1}th`}</td>
           <td style="padding:10px 4px;font-family:Arial,sans-serif;font-weight:bold;">${r.angler_team}</td>
-          <td style="padding:10px 4px;text-align:right;color:#34d399;font-weight:bold;font-size:14px;">${net.toFixed(2)} lbs</td>
-          <td style="padding:10px 4px;text-align:right;color:#fbbf24;">${bb > 0 ? bb.toFixed(2) + ' lbs' : '-'}</td>
-          <td style="padding:10px 4px;text-align:right;color:#38bdf8;font-weight:bold;">${pts}</td>
+          <td style="padding:10px 4px;text-align:right;color:#34d399;font-weight:bold;font-size:14px;">${r.final_net_weight_lbs.toFixed(2)} lbs</td>
+          <td style="padding:10px 4px;text-align:right;color:#fbbf24;">${r.tournament_big_bass_lbs > 0 ? r.tournament_big_bass_lbs.toFixed(2) + ' lbs' : '-'}</td>
+          <td style="padding:10px 4px;text-align:right;color:#38bdf8;font-weight:bold;">${computeEventPoints(i, r.final_net_weight_lbs, currentTournament)} pts</td>
         </tr>
-      `}).join('')}
+      `).join('')}
     </tbody>
   </table>
   <div style="border-top:1px solid #1e293b;margin-top:15px;padding-top:10px;font-size:11px;color:#64748b;display:flex;justify-content:space-between;">
-    <span>Certified by AAFL Official Stage Console</span>
-    <span>Official 200-Point Scoring Feed</span>
+    <span>${certLabel}</span>
+    <span>American Anglers Fishing League</span>
   </div>
 </div>`;
 
       navigator.clipboard.writeText(iframeCode).then(() => {
-        alert('Official Wix Embed Code copied to clipboard with 200-Point AOY standings!');
+        alert('Official Wix Embed Code copied to clipboard!');
       });
     }
   </script>

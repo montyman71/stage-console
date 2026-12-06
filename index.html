@@ -8,7 +8,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
-    /* STAR TSP100III THERMAL PRINT STYLING (80mm) */
+    /* ================= STAR TSP100III THERMAL PRINT STYLING (80mm) ================= */
     @media print {
       body * {
         visibility: hidden !important;
@@ -54,21 +54,36 @@
 
   <div class="max-w-7xl mx-auto space-y-5">
 
+    <!-- PERMANENT AAFL LOCK BANNER -->
+    <div id="stageAaflLockBanner" class="hidden bg-gradient-to-r from-emerald-950 via-slate-900 to-emerald-950 border-2 border-emerald-500 p-4 rounded-xl shadow-2xl flex flex-wrap justify-between items-center gap-3">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">🔒</span>
+        <div>
+          <div class="text-xs font-black uppercase tracking-widest text-emerald-400">Official Certified Archive</div>
+          <div class="text-base font-black text-white uppercase">
+            FINALIZED BY AAFL (HENRY MONTGOMERY) — CANNOT BE CHANGED OR EDITED
+          </div>
+        </div>
+      </div>
+      <span class="px-3 py-1 rounded bg-emerald-500 text-slate-950 font-mono font-black text-xs uppercase">
+        SCALE READ-ONLY
+      </span>
+    </div>
+
     <!-- TOP HEADER -->
     <div class="flex flex-wrap justify-between items-center bg-slate-900 border border-slate-800 p-4 rounded-xl shadow-xl gap-4">
       <div>
         <div class="flex items-center gap-3">
-          <span id="stageSyncDot" class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse" title="Connected"></span>
+          <span id="stageSyncDot" class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
           <div>
             <div class="flex items-center gap-2">
               <span id="stageTrailBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded uppercase bg-blue-500/20 text-blue-300 border border-blue-500/40">AAFL TRAIL</span>
               <span id="stageDivisionBadge" class="hidden text-[10px] font-mono font-bold px-2 py-0.5 rounded uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40">DIVISION</span>
-              <span id="offlinePendingBadge" class="hidden text-[10px] font-mono font-bold px-2 py-0.5 rounded uppercase bg-amber-500/20 text-amber-400 border border-amber-500/40">OFFLINE QUEUE: <span id="offlineQueueCount">0</span></span>
             </div>
             <h1 id="stageTitle" class="text-xl font-black text-white uppercase tracking-wider mt-0.5">AAFL OFFICIAL STAGE SCALE</h1>
           </div>
         </div>
-        <p id="stageMeta" class="text-xs font-mono text-slate-400 mt-1">Live Stage Weigh-In Desk • Offline Enabled</p>
+        <p id="stageMeta" class="text-xs font-mono text-slate-400 mt-1">Live Stage Weigh-In Desk • Star TSP100III Enabled</p>
       </div>
 
       <!-- NAVIGATION & SWITCHER -->
@@ -83,13 +98,10 @@
           🪪 Members
         </a>
         <a id="linkJumbotron" href="jumbotron.html" target="_blank" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-500 font-black text-xs text-white rounded-lg transition shadow-lg">
-          📺 Jumbotron
+          📺 Jumbotron Feed
         </a>
         <a id="linkResults" href="results.html" class="px-3 py-2 bg-purple-600 hover:bg-purple-500 font-bold text-xs text-white rounded-lg transition">
           Results & Points
-        </a>
-        <a id="linkAuditStage" href="audit.html" class="px-3.5 py-2 bg-rose-700 hover:bg-rose-600 rounded-lg text-xs font-black text-white transition flex items-center gap-1 shadow-lg">
-          <span>🏁 End Event</span>
         </a>
       </div>
     </div>
@@ -104,7 +116,10 @@
         <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-xl space-y-5">
           <div class="flex justify-between items-center border-b border-slate-800 pb-3">
             <div>
-              <span class="text-[10px] font-black uppercase text-amber-400 tracking-widest">Active On Stage</span>
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-black uppercase text-amber-400 tracking-widest">Active On Stage</span>
+                <span id="activeRoleBadge" class="hidden text-[10px] font-mono font-bold px-2 py-0.5 rounded uppercase">ROLE</span>
+              </div>
               <h2 id="activeAnglerName" class="text-2xl font-black text-white uppercase mt-0.5">Select Angler From Queue</h2>
             </div>
             <div class="text-right">
@@ -127,16 +142,16 @@
                 oninput="calculateNet()" 
                 class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-3xl font-mono text-center font-black text-white focus:outline-none focus:border-blue-500" 
               />
-              <span class="text-[10px] font-mono text-slate-500">Scale gross reading</span>
+              <span class="text-[10px] font-mono text-slate-500">Individual angler bag</span>
             </div>
 
             <!-- DEAD FISH PENALTY -->
             <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl text-center space-y-1">
               <label class="text-[11px] font-bold uppercase text-red-400 block">Dead Fish Count</label>
               <div class="flex items-center justify-center gap-3 pt-1">
-                <button type="button" onclick="adjustDeadFish(-1)" class="w-10 h-10 bg-slate-800 hover:bg-slate-700 text-white font-black rounded-lg text-lg transition">-</button>
+                <button type="button" id="btnDeadMinus" onclick="adjustDeadFish(-1)" class="w-10 h-10 bg-slate-800 hover:bg-slate-700 text-white font-black rounded-lg text-lg transition">-</button>
                 <span id="deadFishCount" class="text-3xl font-mono font-black text-red-400 w-12 text-center">0</span>
-                <button type="button" onclick="adjustDeadFish(1)" class="w-10 h-10 bg-slate-800 hover:bg-slate-700 text-white font-black rounded-lg text-lg transition">+</button>
+                <button type="button" id="btnDeadPlus" onclick="adjustDeadFish(1)" class="w-10 h-10 bg-slate-800 hover:bg-slate-700 text-white font-black rounded-lg text-lg transition">+</button>
               </div>
               <span class="text-[10px] font-mono text-red-400/80">-0.25 lb / dead fish</span>
             </div>
@@ -185,7 +200,7 @@
                 onclick="lockAndPublishWeight()" 
                 class="px-6 py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm uppercase tracking-wider rounded-xl shadow-2xl shadow-emerald-900/50 transition flex items-center gap-2"
               >
-                <span>🔒 CERTIFY & LOCK</span>
+                <span>🔒 CERTIFY & PUBLISH</span>
               </button>
             </div>
           </div>
@@ -194,7 +209,7 @@
         <!-- STAGE SUMMARY CARDS -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
-            <span class="text-[10px] font-bold uppercase text-slate-400">Boats Weighed</span>
+            <span class="text-[10px] font-bold uppercase text-slate-400">Entries Weighed</span>
             <div id="metricWeighedCount" class="text-2xl font-mono font-black text-white mt-1">0 / 0</div>
           </div>
           <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
@@ -219,7 +234,7 @@
           <div class="flex justify-between items-center border-b border-slate-800 pb-3">
             <div>
               <h3 class="text-base font-black text-white uppercase tracking-wider">🎯 Stage Queue</h3>
-              <p class="text-[11px] text-slate-400">Click angler to call to the scales</p>
+              <p class="text-[11px] text-slate-400">Boaters & Non-Boaters weigh in separately</p>
             </div>
             <span id="queueCountBadge" class="text-xs font-mono font-bold bg-slate-800 text-slate-300 px-2 py-0.5 rounded">0 Waiting</span>
           </div>
@@ -250,7 +265,7 @@
     </div>
   </div>
 
-  <!-- STAR TSP100III THERMAL RECEIPT SLIP -->
+  <!-- ================= STAR TSP100III HIDDEN THERMAL RECEIPT SLIP ================= -->
   <div id="weighTicket" class="hidden">
     <div style="text-align: center; border-bottom: 2px dashed #000; padding-bottom: 6px; margin-bottom: 8px;">
       <div style="font-weight: 900; font-size: 14pt; letter-spacing: 1px;">AAFL STAGE SCALE</div>
@@ -312,6 +327,14 @@
     let activeParticipant = null;
     let deadFish = 0;
 
+    function isNonBoaterRecord(p) {
+      return (p.display_name || '').toUpperCase().includes('[NON-BOATER]');
+    }
+
+    function isStageLockedByAafl() {
+      return Boolean(currentTournament && currentTournament.aafl_locked);
+    }
+
     function bypassWithPasscode() {
       const pin = prompt('Enter AAFL Director Master PIN:');
       if (pin === 'AAFL2026') {
@@ -332,7 +355,6 @@
       await loadTournaments();
       await loadStageData();
       setupSubscriptions();
-      checkPendingSyncStatus();
     }
 
     function getTargetTournamentId() {
@@ -341,23 +363,12 @@
     }
 
     async function loadTournaments() {
-      if (navigator.onLine) {
-        try {
-          const { data } = await client
-            .from('tournaments')
-            .select('*')
-            .order('event_date', { ascending: false });
-          if (data && data.length > 0) {
-            allTournaments = data;
-            localStorage.setItem('cached_tournaments', JSON.stringify(data));
-          }
-        } catch (e) {
-          allTournaments = JSON.parse(localStorage.getItem('cached_tournaments') || '[]');
-        }
-      } else {
-        allTournaments = JSON.parse(localStorage.getItem('cached_tournaments') || '[]');
-      }
+      const { data } = await client
+        .from('tournaments')
+        .select('*')
+        .order('event_date', { ascending: false });
 
+      allTournaments = data || [];
       const sel = document.getElementById('stageTournamentSelect');
       sel.innerHTML = '';
 
@@ -371,7 +382,8 @@
         const opt = document.createElement('option');
         opt.value = t.id;
         const divSub = t.division ? ` [${t.division}]` : '';
-        opt.innerText = `${t.trail_series || 'AAFL'}: ${t.title}${divSub}`;
+        const lockSub = t.aafl_locked ? ' 🔒 LOCKED' : '';
+        opt.innerText = `${t.trail_series || 'AAFL'}: ${t.title}${divSub}${lockSub}`;
         if (t.id === targetId || (!targetId && t.is_active)) {
           opt.selected = true;
           currentTournament = t;
@@ -395,13 +407,43 @@
       loadStageData();
     }
 
+    function applyStageLockUI() {
+      const locked = isStageLockedByAafl();
+      const banner = document.getElementById('stageAaflLockBanner');
+      const lockBtn = document.getElementById('btnLockWeight');
+      const grossInput = document.getElementById('inputGross');
+      const bbInput = document.getElementById('inputBigBass');
+      const minusBtn = document.getElementById('btnDeadMinus');
+      const plusBtn = document.getElementById('btnDeadPlus');
+
+      if (locked) {
+        banner.classList.remove('hidden');
+        lockBtn.disabled = true;
+        lockBtn.innerText = '🔒 FINALIZED BY AAFL (HENRY MONTGOMERY)';
+        lockBtn.className = 'px-5 py-3.5 bg-emerald-900/60 border border-emerald-500/40 text-emerald-300 font-black text-xs uppercase tracking-wider rounded-xl cursor-not-allowed';
+        grossInput.disabled = true;
+        bbInput.disabled = true;
+        minusBtn.disabled = true;
+        plusBtn.disabled = true;
+      } else {
+        banner.classList.add('hidden');
+        lockBtn.disabled = false;
+        lockBtn.innerText = '🔒 CERTIFY & PUBLISH';
+        lockBtn.className = 'px-6 py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm uppercase tracking-wider rounded-xl shadow-2xl shadow-emerald-900/50 transition flex items-center gap-2';
+        grossInput.disabled = false;
+        bbInput.disabled = false;
+        minusBtn.disabled = false;
+        plusBtn.disabled = false;
+      }
+    }
+
     async function loadStageData() {
       if (!currentTournament) return;
       localStorage.setItem('aafl_active_tid', currentTournament.id);
 
       document.getElementById('linkRegister').href = `register.html?tid=${currentTournament.id}`;
       document.getElementById('linkResults').href = `results.html?tid=${currentTournament.id}`;
-      document.getElementById('linkAuditStage').href = `audit.html?tid=${currentTournament.id}`;
+      document.getElementById('linkJumbotron').href = `jumbotron.html?tid=${currentTournament.id}`;
 
       document.getElementById('stageTitle').innerText = currentTournament.title.toUpperCase();
       document.getElementById('stageMeta').innerText = `Venue: ${currentTournament.lake_name || 'Tournament Water'} • Date: ${currentTournament.event_date || 'Stage Day'}`;
@@ -417,58 +459,26 @@
         divBadge.classList.add('hidden');
       }
 
-      // Fetch participants (online + offline merged)
-      let fetchedParticipants = [];
-      if (navigator.onLine) {
-        try {
-          const { data } = await client
-            .from('tournament_participants')
-            .select('*')
-            .eq('tournament_id', currentTournament.id)
-            .order('boat_number', { ascending: true });
-          fetchedParticipants = data || [];
-          localStorage.setItem(`cached_participants_${currentTournament.id}`, JSON.stringify(fetchedParticipants));
-        } catch (e) {
-          fetchedParticipants = JSON.parse(localStorage.getItem(`cached_participants_${currentTournament.id}`) || '[]');
-        }
-      } else {
-        fetchedParticipants = JSON.parse(localStorage.getItem(`cached_participants_${currentTournament.id}`) || '[]');
-      }
+      applyStageLockUI();
 
-      // Merge queued offline participants
-      const offlineParticipants = JSON.parse(localStorage.getItem(`offline_roster_${currentTournament.id}`) || '[]');
-      const partMap = new Map();
-      fetchedParticipants.forEach(p => partMap.set(p.id, p));
-      offlineParticipants.forEach(p => partMap.set(p.id, p));
-      participants = Array.from(partMap.values());
+      const { data: pData } = await client
+        .from('tournament_participants')
+        .select('*')
+        .eq('tournament_id', currentTournament.id)
+        .order('boat_number', { ascending: true })
+        .order('created_at', { ascending: true });
 
-      // Fetch stage weights (online + offline merged)
-      let fetchedWeights = [];
-      if (navigator.onLine) {
-        try {
-          const { data } = await client
-            .from('official_stage_weights')
-            .select('*')
-            .eq('tournament_id', currentTournament.id);
-          fetchedWeights = data || [];
-          localStorage.setItem(`cached_weights_${currentTournament.id}`, JSON.stringify(fetchedWeights));
-        } catch (e) {
-          fetchedWeights = JSON.parse(localStorage.getItem(`cached_weights_${currentTournament.id}`) || '[]');
-        }
-      } else {
-        fetchedWeights = JSON.parse(localStorage.getItem(`cached_weights_${currentTournament.id}`) || '[]');
-      }
+      participants = pData || [];
 
-      // Merge queued offline weights
-      const offlineWeights = JSON.parse(localStorage.getItem(`offline_weights_${currentTournament.id}`) || '[]');
-      const weightMap = new Map();
-      fetchedWeights.forEach(w => weightMap.set(w.participant_id, w));
-      offlineWeights.forEach(w => weightMap.set(w.participant_id, w));
-      stageWeights = Array.from(weightMap.values());
+      const { data: wData } = await client
+        .from('official_stage_weights')
+        .select('*')
+        .eq('tournament_id', currentTournament.id);
+
+      stageWeights = wData || [];
 
       renderQueue(participants);
       computeMetrics();
-      checkPendingSyncStatus();
     }
 
     function renderQueue(list) {
@@ -482,41 +492,47 @@
         return;
       }
 
-      badge.innerText = `${list.length} Boats`;
+      badge.innerText = `${list.length} Entries`;
 
       list.forEach(p => {
         const weightRecord = stageWeights.find(w => w.participant_id === p.id);
         const isWeighed = !!weightRecord;
-        const isActive = activeParticipant && activeParticipant.id === p.id;
+        const isNB = isNonBoaterRecord(p);
 
         const card = document.createElement('div');
+        const isActive = activeParticipant && activeParticipant.id === p.id;
+
         card.className = `p-3 rounded-xl border cursor-pointer transition flex justify-between items-center ${
           isActive 
             ? 'bg-blue-950/60 border-blue-500 ring-2 ring-blue-500/30' 
             : isWeighed
-            ? 'bg-slate-950/40 border-slate-800/80 opacity-70 hover:opacity-100 hover:border-slate-700'
-            : 'bg-slate-950 border-slate-800 hover:border-slate-700'
+              ? 'bg-slate-950/40 border-slate-800/80 opacity-75 hover:opacity-100 hover:border-slate-700'
+              : isNB
+                ? 'bg-cyan-950/20 border-cyan-500/30 hover:border-cyan-400'
+                : 'bg-slate-950 border-slate-800 hover:border-slate-700'
         }`;
 
         card.onclick = () => selectAnglerForWeighIn(p);
 
+        const boatLabel = p.boat_number && p.boat_number > 0 ? `#${p.boat_number}` : '#--';
+
         card.innerHTML = `
           <div>
             <div class="flex items-center gap-2">
-              <span class="text-xs font-mono font-black px-1.5 py-0.5 rounded bg-blue-500/10 border border-blue-500/20 text-blue-400">
-                #${p.boat_number || extractBoatNum(p.display_name)}
+              <span class="text-xs font-mono font-black px-1.5 py-0.5 rounded ${isNB ? 'bg-cyan-500/15 border border-cyan-500/30 text-cyan-300' : 'bg-blue-500/10 border border-blue-500/20 text-blue-400'}">
+                ${boatLabel} ${isNB ? '🎣 NB' : '🚤'}
               </span>
               <span class="font-bold text-xs text-white">${p.display_name}</span>
             </div>
             <div class="text-[10px] font-mono text-slate-400 mt-1">
-              Flight ${p.flight_number || 1} • Takeoff ${p.launch_time || '06:30'}
+              Flight ${p.flight_number || 1} • Takeoff ${p.launch_time || '06:30'} • Individual Weight
             </div>
           </div>
 
           <div>
             ${isWeighed ? `
               <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                ${parseFloat(weightRecord.net_weight || 0).toFixed(2)} lbs
+                ${parseFloat(weightRecord.net_weight || weightRecord.net_weight_lbs || 0).toFixed(2)} lbs
               </span>
             ` : `
               <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-slate-400">
@@ -527,11 +543,6 @@
         `;
         container.appendChild(card);
       });
-    }
-
-    function extractBoatNum(name) {
-      const match = (name || '').match(/Boat #(\d+)/);
-      return match ? match[1] : '--';
     }
 
     function filterQueue(q) {
@@ -549,14 +560,26 @@
 
     function selectAnglerForWeighIn(participant) {
       activeParticipant = participant;
+      const isNB = isNonBoaterRecord(participant);
+
       document.getElementById('activeAnglerName').innerText = participant.display_name;
       document.getElementById('activeBoatBadge').innerText = participant.boat_number ? `#${participant.boat_number}` : '#--';
 
+      const roleBadge = document.getElementById('activeRoleBadge');
+      roleBadge.classList.remove('hidden');
+      if (isNB) {
+        roleBadge.innerText = '🎣 NON-BOATER (SEPARATE WEIGHT)';
+        roleBadge.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded uppercase bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
+      } else {
+        roleBadge.innerText = '🚤 BOATER';
+        roleBadge.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded uppercase bg-blue-500/20 text-blue-300 border border-blue-500/40';
+      }
+
       const existing = stageWeights.find(w => w.participant_id === participant.id);
       if (existing) {
-        document.getElementById('inputGross').value = parseFloat(existing.gross_weight || 0).toFixed(2);
-        document.getElementById('inputBigBass').value = parseFloat(existing.big_bass_weight || 0).toFixed(2);
-        const pen = parseFloat(existing.dead_penalty || 0);
+        document.getElementById('inputGross').value = parseFloat(existing.gross_weight || existing.total_gross_lbs || 0).toFixed(2);
+        document.getElementById('inputBigBass').value = parseFloat(existing.big_bass_weight || existing.tournament_big_bass_lbs || 0).toFixed(2);
+        const pen = parseFloat(existing.dead_penalty || existing.total_dead_penalty_lbs || 0);
         deadFish = Math.round(pen / 0.25);
       } else {
         document.getElementById('inputGross').value = '';
@@ -567,9 +590,18 @@
       document.getElementById('deadFishCount').innerText = deadFish;
       calculateNet();
       renderQueue(participants);
+
+      if (!isStageLockedByAafl()) {
+        broadcast.postMessage({
+          type: 'ANGLER_ON_STAGE',
+          tournamentId: currentTournament.id,
+          anglerName: participant.display_name
+        });
+      }
     }
 
     function adjustDeadFish(delta) {
+      if (isStageLockedByAafl()) return;
       deadFish = Math.max(0, deadFish + delta);
       document.getElementById('deadFishCount').innerText = deadFish;
       calculateNet();
@@ -582,9 +614,23 @@
 
       document.getElementById('displayNet').innerText = net.toFixed(2);
       document.getElementById('penaltyNotice').innerText = `Dead Penalty: -${penalty.toFixed(2)} lbs (${deadFish} fish)`;
+
+      if (activeParticipant && currentTournament && !isStageLockedByAafl()) {
+        broadcast.postMessage({
+          type: 'LIVE_WEIGHT_TICKER',
+          tournamentId: currentTournament.id,
+          grossWeight: gross.toFixed(2),
+          deadPenalty: penalty.toFixed(2),
+          netWeight: net.toFixed(2)
+        });
+      }
     }
 
     async function lockAndPublishWeight() {
+      if (isStageLockedByAafl()) {
+        alert('🔒 This event is Finalized by AAFL (Henry Montgomery) and cannot be changed or edited.');
+        return;
+      }
       if (!activeParticipant) {
         alert('Please select an angler from the queue first.');
         return;
@@ -595,59 +641,60 @@
       const net = Math.max(0, gross - penalty);
       const bigBass = parseFloat(document.getElementById('inputBigBass').value) || 0;
 
-      const payload = {
-        tournament_id: currentTournament.id,
-        participant_id: activeParticipant.id,
-        gross_weight: gross,
-        dead_penalty: penalty,
-        net_weight: net,
-        big_bass_weight: bigBass,
-        is_locked: true,
-        updated_at: new Date().toISOString()
-      };
+      const btn = document.getElementById('btnLockWeight');
+      btn.innerText = 'Locking...';
+      btn.disabled = true;
 
-      // 1. Save directly to offline queue storage
-      let localWeights = JSON.parse(localStorage.getItem(`offline_weights_${currentTournament.id}`) || '[]');
-      const existingIdx = localWeights.findIndex(w => w.participant_id === activeParticipant.id);
-      if (existingIdx !== -1) {
-        localWeights[existingIdx] = payload;
-      } else {
-        localWeights.push(payload);
+      try {
+        const payload = {
+          tournament_id: currentTournament.id,
+          participant_id: activeParticipant.id,
+          gross_weight: gross,
+          dead_penalty: penalty,
+          net_weight: net,
+          big_bass_weight: bigBass,
+          is_locked: true,
+          updated_at: new Date().toISOString()
+        };
+
+        const { data, error } = await client
+          .from('official_stage_weights')
+          .upsert([payload], { onConflict: 'tournament_id,participant_id' })
+          .select();
+
+        btn.innerText = '🔒 CERTIFY & PUBLISH';
+        btn.disabled = false;
+
+        if (error) {
+          alert('Save Error: ' + error.message);
+          return;
+        }
+
+        broadcast.postMessage({
+          type: 'WEIGHT_LOCKED',
+          tournamentId: currentTournament.id,
+          angler: activeParticipant,
+          netWeight: net.toFixed(2),
+          weight: payload
+        });
+
+        printWeighTicket({
+          participant_id: activeParticipant.id,
+          display_name: activeParticipant.display_name,
+          boat_number: activeParticipant.boat_number,
+          gross_weight: gross,
+          dead_penalty: penalty,
+          net_weight: net,
+          big_bass_weight: bigBass
+        });
+
+        await loadStageData();
+
+      } catch (err) {
+        btn.innerText = '🔒 CERTIFY & PUBLISH';
+        btn.disabled = false;
+        alert('Error: ' + err.message);
       }
-      localStorage.setItem(`offline_weights_${currentTournament.id}`, JSON.stringify(localWeights));
-
-      // 2. Print ticket instantly
-      printWeighTicket({
-        participant_id: activeParticipant.id,
-        display_name: activeParticipant.display_name,
-        boat_number: activeParticipant.boat_number,
-        gross_weight: gross,
-        dead_penalty: penalty,
-        net_weight: net,
-        big_bass_weight: bigBass
-      });
-
-      // 3. Update memory model for local leaderboard calculations
-      const memIdx = stageWeights.findIndex(w => w.participant_id === activeParticipant.id);
-      if (memIdx !== -1) stageWeights[memIdx] = payload;
-      else stageWeights.push(payload);
-
-      renderQueue(participants);
-      computeMetrics();
-
-      // 4. Try cloud sync if online
-      if (navigator.onLine) {
-        await syncPendingWeights();
-      } else {
-        checkPendingSyncStatus();
-      }
-
-      broadcast.postMessage({
-        type: 'STAGE_WEIGHT_LOCKED',
-        tournamentId: currentTournament.id,
-        angler: activeParticipant,
-        weight: payload
-      });
     }
 
     function printCurrentTicket() {
@@ -671,12 +718,12 @@
       });
     }
 
-    function printWeighTicket(record) {
+    async function printWeighTicket(record) {
       let currentRank = '1st PLACE';
       try {
         const sorted = [...stageWeights].sort((a, b) => {
-          const netA = parseFloat(a.net_weight || 0);
-          const netB = parseFloat(b.net_weight || 0);
+          const netA = parseFloat(a.net_weight || a.final_net_weight_lbs || 0);
+          const netB = parseFloat(b.net_weight || b.final_net_weight_lbs || 0);
           return netB - netA;
         });
 
@@ -684,7 +731,7 @@
         const place = (idx !== -1) ? idx + 1 : sorted.length + 1;
         currentRank = (place === 1) ? '1st PLACE' : (place === 2) ? '2nd PLACE' : (place === 3) ? '3rd PLACE' : `${place}th PLACE`;
       } catch (e) {
-        console.warn('Rank calculation error:', e);
+        console.warn('Rank lookup fallback:', e);
       }
 
       const now = new Date();
@@ -708,7 +755,9 @@
 
       const ticket = document.getElementById('weighTicket');
       ticket.classList.remove('hidden');
+
       window.print();
+
       setTimeout(() => {
         ticket.classList.add('hidden');
       }, 1000);
@@ -725,8 +774,8 @@
       let totalPoundage = 0;
 
       stageWeights.forEach(w => {
-        const net = parseFloat(w.net_weight || 0);
-        const bb = parseFloat(w.big_bass_weight || 0);
+        const net = parseFloat(w.net_weight || w.final_net_weight_lbs || 0);
+        const bb = parseFloat(w.big_bass_weight || w.tournament_big_bass_lbs || 0);
 
         totalPoundage += net;
         if (net > leaderNet) leaderNet = net;
@@ -738,65 +787,13 @@
       document.getElementById('metricTotalPoundage').innerText = `${totalPoundage.toFixed(2)} lbs`;
     }
 
-    async function syncPendingWeights() {
-      if (!currentTournament) return;
-      const localWeights = JSON.parse(localStorage.getItem(`offline_weights_${currentTournament.id}`) || '[]');
-      if (localWeights.length === 0) {
-        checkPendingSyncStatus();
-        return;
-      }
-
-      // Check if participant has an unresolved offline ID
-      const safePayload = localWeights.filter(w => !w.participant_id.toString().startsWith('local_'));
-
-      if (safePayload.length > 0) {
-        const { error } = await client
-          .from('official_stage_weights')
-          .upsert(safePayload, { onConflict: 'tournament_id,participant_id' });
-
-        if (!error) {
-          localStorage.removeItem(`offline_weights_${currentTournament.id}`);
-          console.log('Queued weights synced to Supabase.');
-        }
-      }
-      checkPendingSyncStatus();
-    }
-
-    function checkPendingSyncStatus() {
-      if (!currentTournament) return;
-      const localWeights = JSON.parse(localStorage.getItem(`offline_weights_${currentTournament.id}`) || '[]');
-      const dot = document.getElementById('stageSyncDot');
-      const badge = document.getElementById('offlinePendingBadge');
-      const countSpan = document.getElementById('offlineQueueCount');
-
-      if (!navigator.onLine) {
-        dot.className = 'w-3 h-3 rounded-full bg-amber-500';
-        dot.title = 'Offline Mode';
-      } else {
-        dot.className = 'w-3 h-3 rounded-full bg-emerald-500 animate-pulse';
-        dot.title = 'Online & Connected';
-      }
-
-      if (localWeights.length > 0) {
-        badge.classList.remove('hidden');
-        countSpan.innerText = localWeights.length;
-      } else {
-        badge.classList.add('hidden');
-      }
-    }
-
-    window.addEventListener('online', () => {
-      console.log('Online signal detected. Syncing queue...');
-      syncPendingWeights();
-    });
-
-    window.addEventListener('offline', () => {
-      checkPendingSyncStatus();
-    });
-
     function setupSubscriptions() {
       client
         .channel('stage-sync')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'tournaments' }, async () => {
+          await loadTournaments();
+          await loadStageData();
+        })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'tournament_participants' }, () => {
           loadStageData();
         })
@@ -804,17 +801,6 @@
           loadStageData();
         })
         .subscribe();
-    }
-  </script>
-
-  <!-- SERVICE WORKER REGISTRATION -->
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js')
-          .then(() => console.log('Offline service worker registered.'))
-          .catch(err => console.warn('Service worker registration failed:', err));
-      });
     }
   </script>
 </body>

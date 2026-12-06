@@ -24,6 +24,22 @@
 
   <div class="max-w-7xl mx-auto space-y-6">
 
+    <!-- PERMANENT AAFL LOCK BANNER -->
+    <div id="regAaflLockBanner" class="hidden bg-gradient-to-r from-emerald-950 via-slate-900 to-emerald-950 border-2 border-emerald-500 p-4 rounded-xl shadow-2xl flex flex-wrap justify-between items-center gap-3">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">🔒</span>
+        <div>
+          <div class="text-xs font-black uppercase tracking-widest text-emerald-400">Event Locked & Archived</div>
+          <div class="text-base font-black text-white uppercase">
+            FINALIZED BY AAFL (HENRY MONTGOMERY) — CANNOT BE CHANGED OR EDITED
+          </div>
+        </div>
+      </div>
+      <span class="px-3 py-1 rounded bg-emerald-500 text-slate-950 font-mono font-black text-xs uppercase">
+        READ-ONLY
+      </span>
+    </div>
+
     <!-- TOP BAR -->
     <div class="flex flex-wrap justify-between items-center bg-slate-900 border border-slate-800 p-4 rounded-xl shadow-xl gap-4">
       <div>
@@ -55,7 +71,7 @@
         <button onclick="openNewTournamentModal()" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-500 rounded-lg text-xs font-black text-white transition flex items-center gap-1.5 shadow-lg">
           <span>+ Add To Schedule</span>
         </button>
-        <button onclick="confirmDeleteCurrentTournament()" class="px-3 py-2 bg-red-900/60 hover:bg-red-800 text-red-200 border border-red-700/60 rounded-lg text-xs font-bold transition flex items-center gap-1">
+        <button id="btnDeleteCurrentTourn" onclick="confirmDeleteCurrentTournament()" class="px-3 py-2 bg-red-900/60 hover:bg-red-800 text-red-200 border border-red-700/60 rounded-lg text-xs font-bold transition flex items-center gap-1">
           <span>🗑️ Delete</span>
         </button>
         <a id="linkStage" href="index.html" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-xs font-black text-white transition">
@@ -95,7 +111,7 @@
     <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl shadow-xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-2">
         <h2 class="text-xs font-black uppercase text-amber-400 tracking-widest">📍 Selected Event Schedule & Times</h2>
-        <button onclick="saveEventSettings()" class="text-xs bg-blue-600 hover:bg-blue-500 px-3 py-1.5 rounded font-bold transition">Save Schedule</button>
+        <button id="btnSaveSchedule" onclick="saveEventSettings()" class="text-xs bg-blue-600 hover:bg-blue-500 px-3 py-1.5 rounded font-bold transition">Save Schedule</button>
       </div>
 
       <div class="grid grid-cols-2 md:grid-cols-6 gap-3">
@@ -214,7 +230,7 @@
             <div id="bctRoleSelector" class="hidden bg-slate-950 border border-amber-500/40 p-2.5 rounded-xl space-y-1.5">
               <div class="flex justify-between items-center">
                 <span class="text-[10px] font-black uppercase text-amber-400 tracking-wider">BCT Registration Role</span>
-                <span id="roleHelperTag" class="text-[10px] font-mono text-slate-400">Same $80 entry • Unified Pot</span>
+                <span id="roleHelperTag" class="text-[10px] font-mono text-slate-400">Same $80 entry • Individual Weights</span>
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <button type="button" id="btnRoleBoater" onclick="setBctRole('boater')" class="py-2 px-3 rounded-lg font-black text-xs uppercase transition bg-blue-600 text-white border border-blue-400 shadow">
@@ -245,7 +261,7 @@
 
             <div id="partnerFieldContainer">
               <label class="text-xs font-bold uppercase text-slate-400 block mb-1">Co-Angler / Partner (Optional)</label>
-              <input type="text" id="partnerName" placeholder="Partner Name (or leave blank for Random Draw)" class="w-full p-2.5 bg-slate-950 border border-slate-700 rounded-lg text-white text-sm focus:border-blue-500 focus:outline-none" />
+              <input type="text" id="partnerName" placeholder="Partner Name (or leave blank)" class="w-full p-2.5 bg-slate-950 border border-slate-700 rounded-lg text-white text-sm focus:border-blue-500 focus:outline-none" />
             </div>
 
             <div>
@@ -253,7 +269,7 @@
               <input type="tel" id="captainPhone" placeholder="(555) 000-0000" class="w-full p-2.5 bg-slate-950 border border-slate-700 rounded-lg text-white text-sm font-mono focus:border-blue-500 focus:outline-none" />
             </div>
 
-            <!-- BOAT NUMBER BOX (HIDDEN FOR NON-BOATER POOL) -->
+            <!-- BOAT NUMBER BOX (FOR BOATERS) -->
             <div id="boatAssignmentBox" class="bg-slate-950 border border-slate-800 p-3 rounded-lg">
               <div class="flex justify-between items-center mb-1">
                 <div class="flex items-center gap-1.5">
@@ -268,10 +284,16 @@
               </div>
             </div>
 
-            <!-- NON-BOATER DRAW NOTICE -->
-            <div id="nonBoaterPoolNotice" class="hidden bg-amber-950/30 border border-amber-500/40 p-3 rounded-lg text-xs text-amber-200 space-y-1">
-              <div class="font-black uppercase text-amber-400 text-[11px]">🎲 Random Draw Pool Entry ($80 Unified Pot)</div>
-              <p class="text-[11px] text-slate-300">Non-boaters pay the exact same entry fee into the unified pot and are paired with an available boater via <strong>🎲 Draw Pairings</strong>.</p>
+            <!-- NON-BOATER PAIRING OPTION -->
+            <div id="nonBoaterPoolNotice" class="hidden bg-amber-950/30 border border-amber-500/40 p-3 rounded-lg text-xs text-amber-200 space-y-2">
+              <div class="font-black uppercase text-amber-400 text-[11px]">🎲 Non-Boater Pairing ($80 Unified Pot • Separate Weight)</div>
+              <div>
+                <label class="text-[10px] font-bold uppercase text-slate-300 block mb-1">Pair With Boater:</label>
+                <select id="nonBoaterPairTarget" class="w-full p-2 bg-slate-900 border border-amber-500/40 rounded text-white text-xs font-bold focus:outline-none">
+                  <option value="draw">🎲 Random Draw Pool (Assign via Draw Pairings)</option>
+                </select>
+              </div>
+              <p class="text-[10px] text-slate-400">Non-boaters ride with their paired boater on the same boat & flight, but weigh in and rank <strong>separately</strong>.</p>
             </div>
 
             <div class="bg-slate-950 border border-slate-800 p-3 rounded-lg space-y-2 text-xs font-bold">
@@ -339,16 +361,15 @@
         <div>
           <div class="flex flex-wrap justify-between items-center mb-4 border-b border-slate-800 pb-2 gap-2">
             <div class="flex items-center gap-2">
-              <h2 class="text-lg font-black text-white">Registered Boats</h2>
+              <h2 class="text-lg font-black text-white">Registered Anglers</h2>
               <span id="rosterCountBadge" class="text-xs bg-slate-800 text-slate-300 font-bold px-2 py-0.5 rounded font-mono">0</span>
             </div>
-            <!-- BCT RANDOM DRAW BUTTON -->
             <button 
               type="button" 
               id="btnRandomDrawPair" 
               onclick="runBctRandomDraw()" 
               class="hidden px-2.5 py-1.5 bg-amber-600 hover:bg-amber-500 text-white font-black text-[11px] uppercase tracking-wider rounded-lg shadow-lg transition flex items-center gap-1"
-              title="Randomly pair Non-Boaters with Boaters"
+              title="Randomly pair Non-Boaters with Boaters (keeps individual weights separate)"
             >
               <span>🎲 Draw Pairings</span>
               <span id="unpairedBadge" class="bg-slate-950 text-amber-300 px-1.5 py-0.2 rounded font-mono text-[10px]">0</span>
@@ -437,7 +458,7 @@
     let participants = [];
     let allTournaments = [];
     let registeredMembersCache = [];
-    let currentBctRole = 'boater'; // 'boater' or 'non-boater'
+    let currentBctRole = 'boater';
 
     const DEFAULT_DIVISIONS = ['Toho', 'Harris Chain', 'N. Florida'];
     let bctDivisions = JSON.parse(localStorage.getItem('aafl_bct_divisions')) || DEFAULT_DIVISIONS;
@@ -449,7 +470,12 @@
       );
     }
 
+    function isEventLockedByAafl() {
+      return Boolean(activeTournament && activeTournament.aafl_locked);
+    }
+
     function setBctRole(role) {
+      if (isEventLockedByAafl()) return;
       currentBctRole = role;
       const btnBoater = document.getElementById('btnRoleBoater');
       const btnNonBoater = document.getElementById('btnRoleNonBoater');
@@ -470,7 +496,7 @@
         nbNotice.classList.add('hidden');
         boatInput.required = true;
         labelName.innerText = 'Captain / Boater Name';
-        roleTag.innerText = 'Same $80 entry • Unified Pot';
+        roleTag.innerText = 'Same $80 entry • Individual Weights';
         assignSequentialBoatNumber();
       } else {
         btnNonBoater.className = 'py-2 px-3 rounded-lg font-black text-xs uppercase transition bg-amber-600 text-white border border-amber-400 shadow';
@@ -481,17 +507,25 @@
         nbNotice.classList.remove('hidden');
         boatInput.required = false;
         labelName.innerText = 'Non-Boater Name';
-        roleTag.innerText = 'Enters Unified Pot & Draw Pool';
+        roleTag.innerText = 'Paired w/ Boater • Separate Weight';
+        populateNonBoaterPairDropdown();
       }
     }
 
+    function isNonBoaterEntryRecord(p) {
+      return (p.display_name || '').toUpperCase().includes('[NON-BOATER]');
+    }
+
     function isUnpairedNonBoater(p) {
-      return (p.boat_number === 0 || p.boat_number === null) && 
-             (p.display_name || '').toUpperCase().startsWith('[NON-BOATER]');
+      return isNonBoaterEntryRecord(p) && (!p.boat_number || p.boat_number === 0);
     }
 
     function getBoatersList() {
-      return participants.filter(p => !isUnpairedNonBoater(p));
+      return participants.filter(p => !isNonBoaterEntryRecord(p));
+    }
+
+    function getNonBoatersList() {
+      return participants.filter(p => isNonBoaterEntryRecord(p));
     }
 
     function getUnpairedNonBoatersList() {
@@ -499,17 +533,30 @@
     }
 
     function getBctTotalPayingEntries() {
-      let total = 0;
-      participants.forEach(p => {
-        if (isUnpairedNonBoater(p)) {
-          total += 1;
-        } else if ((p.display_name || '').includes(' & ')) {
-          total += 2;
-        } else {
-          total += 1;
-        }
+      return participants.length;
+    }
+
+    function populateNonBoaterPairDropdown() {
+      const sel = document.getElementById('nonBoaterPairTarget');
+      if (!sel) return;
+      sel.innerHTML = '<option value="draw">🎲 Random Draw Pool (Assign via Draw Pairings)</option>';
+
+      const boaters = getBoatersList();
+      const pairedBoatNums = new Set(
+        getNonBoatersList()
+          .filter(nb => nb.boat_number && nb.boat_number > 0)
+          .map(nb => parseInt(nb.boat_number, 10))
+      );
+
+      boaters.forEach(b => {
+        const bNum = parseInt(b.boat_number || extractBoatNum(b.display_name), 10);
+        const alreadyHasNB = pairedBoatNums.has(bNum);
+        const cleanBoaterName = (b.display_name || '').replace(/^Boat #\d+\s*-\s*/i, '').trim();
+        const opt = document.createElement('option');
+        opt.value = b.id;
+        opt.innerText = `Boat #${bNum} — ${cleanBoaterName}${alreadyHasNB ? ' (Already Paired)' : ' (Available)'}`;
+        sel.appendChild(opt);
       });
-      return total;
     }
 
     function updateBctControlsVisibility() {
@@ -521,7 +568,8 @@
         bctSelector.classList.remove('hidden');
         drawBtn.classList.remove('hidden');
         const unpairedCount = getUnpairedNonBoatersList().length;
-        unpairedBadge.innerText = `${unpairedCount} Waiting`;
+        unpairedBadge.innerText = `${unpairedCount} Unpaired`;
+        populateNonBoaterPairDropdown();
       } else {
         bctSelector.classList.add('hidden');
         drawBtn.classList.add('hidden');
@@ -531,9 +579,6 @@
       }
     }
 
-    /**
-     * Checks if an angler already has a verified waiver on file (Online or Paper Copy on File)
-     */
     function getMemberWaiverInfo(participant) {
       const name = (participant.display_name || '').toLowerCase();
       const phone = (participant.phone || '').replace(/[^0-9]/g, '');
@@ -554,23 +599,36 @@
     }
 
     async function runBctRandomDraw() {
+      if (isEventLockedByAafl()) {
+        alert('🔒 This event is Finalized by AAFL (Henry Montgomery) and cannot be changed or edited.');
+        return;
+      }
       if (!activeTournament || !isBctEvent()) return;
 
       const unpairedNonBoaters = getUnpairedNonBoatersList();
       if (unpairedNonBoaters.length === 0) {
-        alert('There are currently no unpaired Non-Boaters waiting in the draw pool.');
+        alert('All registered Non-Boaters are already paired with a Boater!');
         return;
       }
 
-      const soloBoaters = getBoatersList().filter(b => !(b.display_name || '').includes(' & '));
+      const pairedBoatNumbers = new Set(
+        getNonBoatersList()
+          .filter(nb => nb.boat_number && nb.boat_number > 0)
+          .map(nb => parseInt(nb.boat_number, 10))
+      );
 
-      if (soloBoaters.length === 0) {
-        alert('No solo Boaters available to pair with! Register more Boaters or remove existing pairings first.');
+      const availableBoaters = getBoatersList().filter(b => {
+        const bNum = parseInt(b.boat_number || extractBoatNum(b.display_name), 10);
+        return !pairedBoatNumbers.has(bNum);
+      });
+
+      if (availableBoaters.length === 0) {
+        alert('No unpaired Boaters available! Register additional Boaters before running the draw.');
         return;
       }
 
-      const pairCount = Math.min(unpairedNonBoaters.length, soloBoaters.length);
-      if (!confirm(`Run Random Draw to pair ${pairCount} Non-Boater(s) with ${soloBoaters.length} available Boater(s)?\n\nAll entry fees remain combined in the single unified tournament pot.`)) {
+      const pairCount = Math.min(unpairedNonBoaters.length, availableBoaters.length);
+      if (!confirm(`Run Random Draw to pair ${pairCount} Non-Boater(s) with ${availableBoaters.length} available Boater(s)?\n\nEach Non-Boater will be assigned to their Boater's Boat # & Flight while keeping their tournament weights completely separate.`)) {
         return;
       }
 
@@ -580,7 +638,7 @@
         [shuffledNonBoaters[i], shuffledNonBoaters[j]] = [shuffledNonBoaters[j], shuffledNonBoaters[i]];
       }
 
-      const shuffledBoaters = [...soloBoaters];
+      const shuffledBoaters = [...availableBoaters];
       for (let i = shuffledBoaters.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [shuffledBoaters[i], shuffledBoaters[j]] = [shuffledBoaters[j], shuffledBoaters[i]];
@@ -593,35 +651,43 @@
         const boater = shuffledBoaters[i];
         const nonBoater = shuffledNonBoaters[i];
 
-        const cleanNonBoaterName = nonBoater.display_name.replace(/^\[NON-BOATER\]\s*/i, '').trim();
-        const combinedName = `${boater.display_name} & ${cleanNonBoaterName} (NB)`;
+        const boatNum = parseInt(boater.boat_number || extractBoatNum(boater.display_name), 10);
+        const { flightNum, launchTime, weighinTime } = calculateFlight(boatNum);
 
-        boater.display_name = combinedName;
+        const cleanBoaterName = (boater.display_name || '').replace(/^Boat #\d+\s*-\s*/i, '').trim();
+        const cleanNonBoaterName = (nonBoater.display_name || '')
+          .replace(/^Boat #\d+\s*-\s*/i, '')
+          .replace(/^\[NON-BOATER\]\s*/i, '')
+          .replace(/\s*\(Paired w\/.*\)$/i, '')
+          .trim();
 
-        const localBoaterIdx = localRoster.findIndex(item => item.id === boater.id);
-        if (localBoaterIdx !== -1) {
-          localRoster[localBoaterIdx].display_name = combinedName;
+        const pairedDisplayName = `Boat #${boatNum} [NON-BOATER] - ${cleanNonBoaterName} (Paired w/ ${cleanBoaterName})`;
+
+        nonBoater.display_name = pairedDisplayName;
+        nonBoater.boat_number = boatNum;
+        nonBoater.flight_number = flightNum;
+        nonBoater.launch_time = launchTime;
+        nonBoater.weighin_time = weighinTime;
+
+        const localNbIdx = localRoster.findIndex(item => item.id === nonBoater.id);
+        if (localNbIdx !== -1) {
+          localRoster[localNbIdx] = { ...nonBoater };
         }
 
-        localRoster = localRoster.filter(item => item.id !== nonBoater.id);
-        participants = participants.filter(item => item.id !== nonBoater.id);
-
-        if (navigator.onLine) {
-          if (!boater.id.toString().startsWith('local_')) {
-            await client
-              .from('tournament_participants')
-              .update({ display_name: combinedName })
-              .eq('id', boater.id);
-          }
-          if (!nonBoater.id.toString().startsWith('local_')) {
-            await client
-              .from('tournament_participants')
-              .delete()
-              .eq('id', nonBoater.id);
-          }
+        if (navigator.onLine && !nonBoater.id.toString().startsWith('local_')) {
+          await client
+            .from('tournament_participants')
+            .update({
+              display_name: pairedDisplayName,
+              boat_number: boatNum,
+              flight_number: flightNum,
+              launch_time: launchTime,
+              weighin_time: weighinTime
+            })
+            .eq('id', nonBoater.id);
         }
 
-        pairingSummary.push(`Boat #${boater.boat_number}: ${combinedName}`);
+        pairingSummary.push(`Boat #${boatNum} (Flight ${flightNum}): ${cleanNonBoaterName} (NB) ↔ ${cleanBoaterName} (Boater)`);
       }
 
       localStorage.setItem(`offline_roster_${activeTournament.id}`, JSON.stringify(localRoster));
@@ -632,17 +698,14 @@
       assignSequentialBoatNumber();
       updateBctControlsVisibility();
 
-      let alertMsg = `🎲 RANDOM DRAW COMPLETE!\n\nPaired ${pairCount} team(s):\n` + pairingSummary.join('\n');
-      if (unpairedNonBoaters.length > soloBoaters.length) {
-        const remaining = unpairedNonBoaters.length - soloBoaters.length;
-        alertMsg += `\n\n⚠️ Note: ${remaining} Non-Boater(s) remain in the pool awaiting additional Boaters.`;
+      let alertMsg = `🎲 RANDOM DRAW PAIRING COMPLETE!\n\nPaired ${pairCount} Non-Boater(s) with Boaters (separate weights enabled):\n\n` + pairingSummary.join('\n');
+      if (unpairedNonBoaters.length > availableBoaters.length) {
+        const remaining = unpairedNonBoaters.length - availableBoaters.length;
+        alertMsg += `\n\n⚠️ Note: ${remaining} Non-Boater(s) still require a Boater to be registered.`;
       }
       alert(alertMsg);
     }
 
-    /**
-     * Official Open Tournament Dynamic Payout Generator
-     */
     function getOpenPayoutScale(numPlaces) {
       if (numPlaces <= 0) return [];
       if (numPlaces === 1) return [1.00];
@@ -684,9 +747,7 @@
       return getOpenPayoutScale(7 + extraPlaces);
     }
 
-    /**
-     * Patched AAFL Blue Collar Trail (BCT) Unified 1-in-6 Payout Engine
-     */
+    // BCT Unified 1-in-6 Payout Engine Only
     function computeBctPayouts(totalEntries) {
       if (totalEntries <= 0) return [];
       const netPurse = totalEntries * 65.00;
@@ -714,7 +775,6 @@
         minCheck * 2.5
       );
 
-      // Protect 1st place dominance on smaller fields (12–23 boats where 3–4 spots are paid)
       const surplusTest = (netPurse - targetFirst) - (remPlaces * minCheck);
       const est2nd = minCheck + surplusTest * w2nd;
       if (est2nd >= targetFirst) {
@@ -741,9 +801,7 @@
       return Math.min(1000, tier * 250);
     }
 
-    /**
-     * Official AAFL Weekend Warrior Top 20% Payout Engine
-     */
+    // Weekend Warrior Top 20% Payout Engine Only
     function computeWeekendWarriorPayouts(totalBoats) {
       if (totalBoats <= 0) return [];
       const minPayout = totalBoats > 75 ? 450.0 : 350.0;
@@ -1030,6 +1088,7 @@
         const isSelected = (currentTid === t.id) || (!currentTid && t.is_active);
         const card = document.createElement('div');
         const trailStyle = getTrailBadgeStyle(t.trail_series);
+        const isAaflLocked = Boolean(t.aafl_locked);
 
         card.className = `p-3.5 rounded-xl border transition flex flex-col justify-between ${
           isSelected 
@@ -1048,6 +1107,12 @@
               </span>
             </div>
 
+            ${isAaflLocked ? `
+              <div class="text-[9px] font-mono font-black px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                🔒 FINALIZED BY AAFL (HENRY MONTGOMERY)
+              </div>
+            ` : ''}
+
             ${t.division ? `
               <div class="text-[10px] font-mono font-bold text-amber-400">
                 ⚡ ${t.division}
@@ -1062,9 +1127,13 @@
             <span onclick="selectTournamentFromSchedule('${t.id}')" class="text-[10px] font-black uppercase cursor-pointer ${isSelected ? 'text-blue-400' : 'text-slate-500'}">
               ${isSelected ? '● ACTIVE' : 'Select'}
             </span>
-            <button onclick="deleteTournamentById('${t.id}', '${t.title.replace(/'/g, "\\'")}')" class="text-slate-600 hover:text-red-400 text-xs px-1.5 py-0.5 rounded font-bold transition" title="Delete Tournament">
-              🗑️
-            </button>
+            ${isAaflLocked ? `
+              <span class="text-[9px] font-mono text-emerald-400 font-bold">LOCKED</span>
+            ` : `
+              <button onclick="deleteTournamentById('${t.id}', '${t.title.replace(/'/g, "\\'")}')" class="text-slate-600 hover:text-red-400 text-xs px-1.5 py-0.5 rounded font-bold transition" title="Delete Tournament">
+                🗑️
+              </button>
+            `}
           </div>
         `;
         grid.appendChild(card);
@@ -1089,6 +1158,12 @@
     }
 
     async function deleteTournamentById(id, title) {
+      const target = allTournaments.find(t => t.id === id);
+      if (target && target.aafl_locked) {
+        alert('🔒 This event is Finalized by AAFL (Henry Montgomery) and cannot be changed, edited, or deleted.');
+        return;
+      }
+
       if (!confirm(`Are you sure you want to PERMANENTLY delete "${title}"?\n\nThis will remove all associated anglers, weights, and results.`)) {
         return;
       }
@@ -1120,6 +1195,49 @@
         return;
       }
       deleteTournamentById(activeTournament.id, activeTournament.title);
+    }
+
+    function applyAaflReadOnlyLockState() {
+      const locked = isEventLockedByAafl();
+      const banner = document.getElementById('regAaflLockBanner');
+      const delBtn = document.getElementById('btnDeleteCurrentTourn');
+      const saveSchedBtn = document.getElementById('btnSaveSchedule');
+      const saveRegBtn = document.getElementById('saveBtn');
+      const drawBtn = document.getElementById('btnRandomDrawPair');
+
+      if (locked) {
+        banner.classList.remove('hidden');
+        delBtn.classList.add('hidden');
+        saveSchedBtn.disabled = true;
+        saveSchedBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        saveRegBtn.disabled = true;
+        saveRegBtn.innerText = '🔒 FINALIZED BY AAFL (HENRY MONTGOMERY)';
+        saveRegBtn.className = 'w-full py-3.5 bg-emerald-900/60 border border-emerald-500/40 text-emerald-300 font-black text-xs rounded-lg cursor-not-allowed';
+        if (drawBtn) {
+          drawBtn.disabled = true;
+          drawBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        }
+        document.querySelectorAll('#regForm input, #regForm select, #lakeInput, #dateInput, #launchTimeInput, #weighinTimeInput, #boatsPerFlightInput').forEach(el => {
+          el.disabled = true;
+          el.classList.add('opacity-60', 'cursor-not-allowed');
+        });
+      } else {
+        banner.classList.add('hidden');
+        delBtn.classList.remove('hidden');
+        saveSchedBtn.disabled = false;
+        saveSchedBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        saveRegBtn.disabled = false;
+        saveRegBtn.innerText = '+ CONFIRM REGISTRATION & DISPATCH';
+        saveRegBtn.className = 'w-full py-3.5 bg-blue-600 hover:bg-blue-500 text-white font-black text-sm rounded-lg shadow-lg transition';
+        if (drawBtn) {
+          drawBtn.disabled = false;
+          drawBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+        document.querySelectorAll('#regForm input, #regForm select, #lakeInput, #dateInput, #launchTimeInput, #weighinTimeInput, #boatsPerFlightInput').forEach(el => {
+          el.disabled = false;
+          el.classList.remove('opacity-60', 'cursor-not-allowed');
+        });
+      }
     }
 
     async function loadData() {
@@ -1210,6 +1328,7 @@
         updateFlightScheduleDisplay();
         assignSequentialBoatNumber();
         checkPendingRegistrationsCount();
+        applyAaflReadOnlyLockState();
 
       } catch (err) {
         console.error('Initialization error:', err);
@@ -1229,6 +1348,7 @@
     }
 
     function assignRandomBoatNumber() {
+      if (isEventLockedByAafl()) return;
       const existingNumbers = new Set();
       getBoatersList().forEach(p => {
         if (p.boat_number) existingNumbers.add(parseInt(p.boat_number, 10));
@@ -1328,7 +1448,7 @@
 
       if (isBCT) {
         entryFee = 80.00;
-        document.getElementById('bctRuleTag').innerText = '🔒 BCT UNIFIED POT ($80/ANGLER • $65 NET • 1-IN-6 SCALE)';
+        document.getElementById('bctRuleTag').innerText = '🔒 BCT UNIFIED POT ($80/ANGLER • 1-IN-6 SCALE ONLY)';
         document.getElementById('bctRuleTag').className = 'text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded';
         document.getElementById('bctRuleTag').classList.remove('hidden');
 
@@ -1349,7 +1469,7 @@
         const dollarPayouts = computeBctPayouts(totalBctEntries);
 
         document.getElementById('fieldCount').innerText = `${physicalBoats} Boats`;
-        fieldSubtext.innerText = `${totalBctEntries} Total Paying Entries`;
+        fieldSubtext.innerText = `${totalBctEntries} Individual Paying Entries`;
         fieldSubtext.classList.remove('hidden');
 
         document.getElementById('grossPurse').innerText = `$${((totalBctEntries * entryFee) + bbPurse).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
@@ -1397,8 +1517,8 @@
         const uses450Floor = physicalBoats > 75;
         fieldSubtext.innerText = 'Per Boat Team Entry';
         document.getElementById('bctRuleTag').innerText = uses450Floor
-          ? '🔒 WEEKEND WARRIOR (TOP 20% PAID • $450 MIN PAYOUT)'
-          : '🔒 WEEKEND WARRIOR (TOP 20% PAID • $350 ENTRY BACK FLOOR)';
+          ? '🔒 WEEKEND WARRIOR (TOP 20% ONLY • $450 MIN PAYOUT)'
+          : '🔒 WEEKEND WARRIOR (TOP 20% ONLY • $350 ENTRY BACK FLOOR)';
         document.getElementById('bctRuleTag').className = 'text-[10px] font-mono font-bold bg-blue-500/20 text-blue-300 border border-blue-500/40 px-2 py-0.5 rounded';
         document.getElementById('bctRuleTag').classList.remove('hidden');
 
@@ -1469,14 +1589,12 @@
         fieldSubtext.innerText = 'Open Division';
         document.getElementById('bctRuleTag').classList.add('hidden');
 
-        document.getElementById('inputEntryFee').disabled = false;
-        document.getElementById('inputEntryFee').classList.remove('opacity-60', 'cursor-not-allowed');
-        document.getElementById('inputBbFee').disabled = false;
-        document.getElementById('inputBbFee').classList.remove('opacity-60', 'cursor-not-allowed');
-        document.getElementById('inputHouseCut').disabled = false;
-        document.getElementById('inputHouseCut').classList.remove('opacity-60', 'cursor-not-allowed');
-        document.getElementById('inputPlacesPaid').disabled = false;
-        document.getElementById('inputPlacesPaid').classList.remove('opacity-60', 'cursor-not-allowed');
+        if (!isEventLockedByAafl()) {
+          document.getElementById('inputEntryFee').disabled = false;
+          document.getElementById('inputBbFee').disabled = false;
+          document.getElementById('inputHouseCut').disabled = false;
+          document.getElementById('inputPlacesPaid').disabled = false;
+        }
 
         entryFee = parseFloat(document.getElementById('inputEntryFee').value) || 0;
         bbFee = parseFloat(document.getElementById('inputBbFee').value) || 0;
@@ -1530,10 +1648,11 @@
     function renderRoster() {
       const container = document.getElementById('rosterList');
       const boatCount = getBoatersList().length;
-      const unpairedCount = getUnpairedNonBoatersList().length;
+      const nbCount = getNonBoatersList().length;
+      const locked = isEventLockedByAafl();
 
-      document.getElementById('rosterCountBadge').innerText = unpairedCount > 0 
-        ? `${boatCount} Boats | ${unpairedCount} NB` 
+      document.getElementById('rosterCountBadge').innerText = nbCount > 0 
+        ? `${boatCount} Boaters | ${nbCount} NB` 
         : `${boatCount}`;
       
       updateBctControlsVisibility();
@@ -1545,14 +1664,19 @@
       }
 
       participants.slice().reverse().forEach(p => {
-        const isNB = isUnpairedNonBoater(p);
+        const isNB = isNonBoaterEntryRecord(p);
+        const isUnpaired = isUnpairedNonBoater(p);
         const card = document.createElement('div');
         const lake = document.getElementById('lakeInput').value || 'Tournament Water';
         const date = document.getElementById('dateInput').value || 'Tournament Day';
         const rawPhone = p.phone ? p.phone.replace(/[^0-9]/g, '') : '';
         const waiverStatus = getMemberWaiverInfo(p);
 
-        if (isNB) {
+        const removeBtnHtml = locked
+          ? `<span class="text-[9px] font-mono text-emerald-400 font-bold">🔒</span>`
+          : `<button onclick="removeParticipant('${p.id}')" class="text-slate-600 hover:text-red-400 text-xs px-1 font-bold">✕</button>`;
+
+        if (isUnpaired) {
           const cleanName = p.display_name.replace(/^\[NON-BOATER\]\s*/i, '').trim();
           const waiverUrl = `${window.location.origin}${window.location.pathname.replace('register.html', 'waiver.html')}?tid=${activeTournament ? activeTournament.id : ''}&pid=${p.id}&name=${encodeURIComponent(cleanName)}&phone=${encodeURIComponent(p.phone || '')}&boat=0`;
 
@@ -1565,25 +1689,24 @@
             <div>
               <div class="flex items-center gap-2">
                 <span class="font-mono text-[10px] font-black px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 uppercase">
-                  🎣 NON-BOATER ($80 IN POT)
+                  🎣 NON-BOATER (UNPAIRED)
                 </span>
                 <span class="font-bold text-sm text-white">${cleanName}</span>
               </div>
               <div class="text-[11px] text-amber-400/90 mt-1 font-mono">
-                Awaiting Random Draw Pairing
+                Awaiting Boater Pairing • Separate Weight Entry
               </div>
               ${p.phone ? `<div class="text-[10px] text-blue-400 font-mono mt-0.5">📞 ${p.phone}</div>` : ''}
             </div>
 
             <div class="flex items-center gap-1.5">
               ${waiverBadgeOrBtn}
-              <button onclick="removeParticipant('${p.id}')" class="text-slate-600 hover:text-red-400 text-xs px-1 font-bold">✕</button>
+              ${removeBtnHtml}
             </div>
           `;
         } else {
           const boatNum = p.boat_number || extractBoatNum(p.display_name);
           const { flightNum, launchTime, weighinTime } = calculateFlight(boatNum);
-          const isPairedTeam = (p.display_name || '').includes(' & ');
 
           const waiverUrl = `${window.location.origin}${window.location.pathname.replace('register.html', 'waiver.html')}?tid=${activeTournament ? activeTournament.id : ''}&pid=${p.id}&name=${encodeURIComponent(p.display_name)}&phone=${encodeURIComponent(p.phone || '')}&boat=${boatNum}`;
 
@@ -1600,7 +1723,7 @@
             `Series: ${activeTournament.trail_series || 'AAFL'}\n` +
             `Event: ${activeTournament.title}\n` +
             `Venue: ${lake} (${date})\n` +
-            `Team: ${p.display_name}\n` +
+            `Angler: ${p.display_name}\n` +
             `Boat #: ${boatNum}\n` +
             `Flight: ${flightNum}\n` +
             `Takeoff: ${launchTime}\n` +
@@ -1612,22 +1735,21 @@
           const smsLink = rawPhone ? `sms:${rawPhone}?body=${smsBody}` : `sms:?body=${smsBody}`;
 
           card.className = `p-3 rounded-lg border flex justify-between items-center ${
-            isPairedTeam 
-              ? 'bg-emerald-950/20 border-emerald-500/30' 
+            isNB 
+              ? 'bg-cyan-950/20 border-cyan-500/30' 
               : 'bg-slate-950/90 border-slate-800'
           }`;
 
           card.innerHTML = `
             <div>
               <div class="flex items-center gap-2">
-                <span class="font-mono text-xs font-black px-1.5 py-0.5 rounded bg-blue-500/10 border border-blue-500/20 text-blue-400">
-                  #${boatNum}
+                <span class="font-mono text-xs font-black px-1.5 py-0.5 rounded ${isNB ? 'bg-cyan-500/15 border border-cyan-500/30 text-cyan-300' : 'bg-blue-500/10 border border-blue-500/20 text-blue-400'}">
+                  #${boatNum} ${isNB ? '🎣 NB' : '🚤'}
                 </span>
                 <span class="font-bold text-sm text-white">${p.display_name}</span>
-                ${isBctEvent() && isPairedTeam ? `<span class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">2 ENTRIES</span>` : ''}
               </div>
               <div class="text-[11px] text-slate-400 mt-1 font-mono">
-                Flight ${flightNum} • Out: ${launchTime} • In: ${weighinTime}
+                Flight ${flightNum} • Out: ${launchTime} • In: ${weighinTime}${isNB ? ' • Separate Bag' : ''}
               </div>
               ${p.phone ? `<div class="text-[10px] text-blue-400 font-mono mt-0.5">📞 ${p.phone}</div>` : ''}
             </div>
@@ -1637,7 +1759,7 @@
               <a href="${smsLink}" title="Send SMS Confirmation" class="px-2 py-1.5 bg-emerald-600/20 border border-emerald-500/40 text-emerald-400 rounded-lg text-xs font-bold hover:bg-emerald-600 hover:text-white transition flex items-center gap-1">
                 💬 Text
               </a>
-              <button onclick="removeParticipant('${p.id}')" class="text-slate-600 hover:text-red-400 text-xs px-1 font-bold">✕</button>
+              ${removeBtnHtml}
             </div>
           `;
         }
@@ -1646,6 +1768,10 @@
     }
 
     async function saveEventSettings() {
+      if (isEventLockedByAafl()) {
+        alert('🔒 This event is Finalized by AAFL (Henry Montgomery) and cannot be changed or edited.');
+        return;
+      }
       if (!activeTournament) return;
       const lake = document.getElementById('lakeInput').value.trim();
       const date = document.getElementById('dateInput').value;
@@ -1685,6 +1811,10 @@
 
     document.getElementById('regForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (isEventLockedByAafl()) {
+        alert('🔒 This event is Finalized by AAFL (Henry Montgomery) and cannot be changed or edited.');
+        return;
+      }
       if (!activeTournament) {
         alert('Please select or create a tournament first.');
         return;
@@ -1697,17 +1827,37 @@
       let newParticipant;
 
       if (isNonBoaterEntry) {
-        newParticipant = {
-          id: 'local_' + Date.now(),
-          tournament_id: activeTournament.id,
-          display_name: `[NON-BOATER] ${capName}`,
-          boat_number: 0,
-          phone: phone || null,
-          flight_number: 0,
-          launch_time: 'TBD',
-          weighin_time: 'TBD',
-          created_at: new Date().toISOString()
-        };
+        const pairTargetId = document.getElementById('nonBoaterPairTarget').value;
+        if (pairTargetId && pairTargetId !== 'draw') {
+          const targetBoater = participants.find(p => p.id === pairTargetId);
+          const boatNum = targetBoater ? parseInt(targetBoater.boat_number || extractBoatNum(targetBoater.display_name), 10) : 0;
+          const cleanBoaterName = targetBoater ? (targetBoater.display_name || '').replace(/^Boat #\d+\s*-\s*/i, '').trim() : 'Assigned Boater';
+          const { flightNum, launchTime, weighinTime } = calculateFlight(boatNum);
+
+          newParticipant = {
+            id: 'local_' + Date.now(),
+            tournament_id: activeTournament.id,
+            display_name: `Boat #${boatNum} [NON-BOATER] - ${capName} (Paired w/ ${cleanBoaterName})`,
+            boat_number: boatNum,
+            phone: phone || null,
+            flight_number: flightNum,
+            launch_time: launchTime,
+            weighin_time: weighinTime,
+            created_at: new Date().toISOString()
+          };
+        } else {
+          newParticipant = {
+            id: 'local_' + Date.now(),
+            tournament_id: activeTournament.id,
+            display_name: `[NON-BOATER] ${capName}`,
+            boat_number: 0,
+            phone: phone || null,
+            flight_number: 0,
+            launch_time: 'TBD',
+            weighin_time: 'TBD',
+            created_at: new Date().toISOString()
+          };
+        }
       } else {
         const boatNum = parseInt(document.getElementById('boatNum').value, 10);
         const partner = document.getElementById('partnerName').value.trim();
@@ -1740,17 +1890,18 @@
       updateFlightScheduleDisplay();
       if (!isNonBoaterEntry) {
         assignSequentialBoatNumber();
+      } else {
+        populateNonBoaterPairDropdown();
       }
 
       document.getElementById('captainName').value = '';
       document.getElementById('partnerName').value = '';
       document.getElementById('captainPhone').value = '';
 
-      // Only prompt/send waiver SMS if the member has NOT already signed a waiver (Online or Paper Copy)
       const waiverStatus = getMemberWaiverInfo(newParticipant);
       if (phone && !waiverStatus.signed) {
         const rawPhone = phone.replace(/[^0-9]/g, '');
-        const boatParam = isNonBoaterEntry ? 0 : newParticipant.boat_number;
+        const boatParam = newParticipant.boat_number || 0;
         const waiverUrl = `${window.location.origin}${window.location.pathname.replace('register.html', 'waiver.html')}?tid=${activeTournament.id}&pid=${newParticipant.id}&name=${encodeURIComponent(capName)}&phone=${encodeURIComponent(phone)}&boat=${boatParam}`;
         const waiverSms = encodeURIComponent(
           `AAFL MANDATORY PRE-LAUNCH WAIVER:\n` +
@@ -1910,6 +2061,10 @@
     }
 
     async function removeParticipant(id) {
+      if (isEventLockedByAafl()) {
+        alert('🔒 This event is Finalized by AAFL (Henry Montgomery) and cannot be changed or edited.');
+        return;
+      }
       if (!confirm('Remove this entry?')) return;
       
       if (navigator.onLine && !id.toString().startsWith('local_')) {
@@ -1936,6 +2091,7 @@
         .channel('register-sync')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'tournaments' }, () => {
           loadSchedule();
+          loadData();
         })
         .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'anglers_membership' }, async () => {
           await preloadMembers();
