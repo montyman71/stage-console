@@ -2,148 +2,99 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>AAFL - Official Post-Tournament Financial Audit</title>
+  <title>AAFL Event Audit & Official Points Finalization</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <style>
-    @media print {
-      body * {
-        visibility: hidden !important;
-      }
-      #auditPrintArea, #auditPrintArea * {
-        visibility: visible !important;
-      }
-      #auditPrintArea {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        color: #000 !important;
-        background: #fff !important;
-      }
-    }
-  </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans p-4 md:p-6">
 
-  <div class="max-w-4xl mx-auto space-y-6">
+  <div class="max-w-7xl mx-auto space-y-6">
 
-    <!-- HEADER -->
-    <div class="flex flex-wrap justify-between items-center bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-xl gap-4">
+    <!-- TOP BAR -->
+    <div class="flex flex-wrap justify-between items-center bg-slate-900 border border-slate-800 p-5 rounded-xl shadow-xl gap-4">
       <div>
         <div class="flex items-center gap-2">
-          <span class="text-xs font-mono font-bold px-2 py-0.5 rounded uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40">OFFICIAL SETTLEMENT</span>
-          <span id="auditTrailBadge" class="text-xs font-mono font-bold px-2 py-0.5 rounded uppercase bg-blue-500/20 text-blue-300 border border-blue-500/40">AAFL TRAIL</span>
+          <span id="auditTrailBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded uppercase bg-blue-500/20 text-blue-300 border border-blue-500/40">AAFL TRAIL</span>
+          <span id="auditDivisionBadge" class="hidden text-[10px] font-mono font-bold px-2 py-0.5 rounded uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40">DIVISION</span>
+          <span id="finalizedStatusBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40">OPEN FOR AUDIT</span>
         </div>
-        <h1 id="auditEventTitle" class="text-2xl font-black text-white uppercase mt-1">TOURNAMENT FINANCIAL REPORT</h1>
-        <p id="auditMeta" class="text-xs font-mono text-slate-400 mt-0.5">Automated Director Settlement & League Fee Audit</p>
+        <h1 id="auditTitle" class="text-2xl font-black text-white uppercase mt-1">LOADING EVENT AUDIT...</h1>
+        <p id="auditMeta" class="text-xs font-mono text-slate-400 mt-0.5">Verify weights, payouts, and season points before finalizing</p>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button onclick="sendAuditEmail()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase rounded-xl shadow-lg transition flex items-center gap-1.5">
-          <span>📧 Send to League Office</span>
+      <div class="flex flex-wrap items-center gap-2">
+        <button 
+          id="btnFinalizeEvent" 
+          onclick="finalizeTournamentAndPoints()" 
+          class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-wider rounded-lg shadow-lg transition flex items-center gap-1.5"
+        >
+          <span>🔒 Finalize Event & Award Points</span>
         </button>
-        <button onclick="window.print()" class="px-3.5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-xl border border-slate-700">
-          🖨️ Print
+        <button onclick="window.print()" class="px-3.5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-lg border border-slate-700">
+          🖨️ Print Audit
         </button>
-        <a id="linkBack" href="register.html" class="px-3.5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-xl border border-slate-700">
-          ← Back
+        <a id="linkResults" href="results.html" class="px-3.5 py-2.5 bg-purple-600 hover:bg-purple-500 text-white font-black text-xs rounded-lg">
+          Results & Points →
+        </a>
+        <a id="linkRegister" href="register.html" class="px-3.5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-lg border border-slate-700">
+          ← Desk
         </a>
       </div>
     </div>
 
-    <!-- AUDIT SUMMARY CONTAINER -->
-    <div id="auditPrintArea" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 shadow-2xl space-y-6">
+    <!-- FINANCIAL & POINTS SUMMARY HUD -->
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+      <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
+        <span class="text-[10px] font-bold uppercase text-slate-400">Paying Entries</span>
+        <div id="hudEntries" class="text-2xl font-mono font-black text-white mt-1">0</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
+        <span class="text-[10px] font-bold uppercase text-slate-400">Gross Purse</span>
+        <div id="hudGross" class="text-2xl font-mono font-black text-white mt-1">$0.00</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
+        <span class="text-[10px] font-bold uppercase text-emerald-400">Net Payout Purse</span>
+        <div id="hudNetPurse" class="text-2xl font-mono font-black text-emerald-400 mt-1">$0.00</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
+        <span class="text-[10px] font-bold uppercase text-amber-400">Big Bass Pot</span>
+        <div id="hudBigBassPot" class="text-2xl font-mono font-black text-amber-400 mt-1">$0.00</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
+        <span class="text-[10px] font-bold uppercase text-cyan-400">Points Scale Applied</span>
+        <div id="hudPointsRule" class="text-sm font-mono font-black text-cyan-300 mt-2">--</div>
+      </div>
+    </div>
 
-      <!-- REPORT HEADER DETAILS -->
-      <div class="border-b border-slate-800 pb-4 flex justify-between items-start">
+    <!-- AUDIT & POINTS PREVIEW TABLE -->
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl space-y-4">
+      <div class="flex flex-wrap justify-between items-center border-b border-slate-800 pb-3 gap-2">
         <div>
-          <div class="text-xs font-mono text-amber-400 font-bold uppercase tracking-widest">American Anglers Fishing League</div>
-          <h2 id="slipTitle" class="text-xl font-black text-white uppercase mt-0.5">EVENT SETTLEMENT SUMMARY</h2>
-          <div id="slipDetails" class="text-xs font-mono text-slate-400 mt-1">Loading event data...</div>
+          <h2 class="text-base font-black text-white uppercase tracking-wider">📋 Official Event Audit, Payouts & Points Allocation</h2>
+          <p id="pointsRoutingNote" class="text-xs font-mono text-slate-400 mt-0.5">--</p>
         </div>
-        <div class="text-right font-mono text-xs text-slate-400">
-          <div>Report Generated: <span id="auditTimestamp" class="text-white font-bold">--</span></div>
-          <div>Director Station: <span id="auditDirectorName" class="text-amber-400 font-bold">Authorized Desk</span></div>
-        </div>
+        <span id="placesPaidTag" class="text-xs font-mono font-bold bg-emerald-500/20 text-emerald-400 px-2.5 py-1 rounded">0 Places Paid</span>
       </div>
 
-      <!-- PARTICIPATION METRICS -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl text-center">
-          <span class="text-[11px] font-bold text-slate-400 uppercase">Total Field (Boats)</span>
-          <div id="valTotalAnglers" class="text-3xl font-black font-mono text-white mt-1">0</div>
-          <span id="labelSanctionSub" class="text-[10px] font-mono text-slate-500">Subject to AAFL sanctioning</span>
-        </div>
-
-        <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl text-center">
-          <span class="text-[11px] font-bold text-cyan-400 uppercase">New Members Registered</span>
-          <div id="valNewMembers" class="text-3xl font-black font-mono text-cyan-400 mt-1">0</div>
-          <span class="text-[10px] font-mono text-cyan-500/80">Subject to $45 league card fee</span>
-        </div>
-
-        <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl text-center">
-          <span class="text-[11px] font-bold text-emerald-400 uppercase">Total Owed to League</span>
-          <div id="valTotalLeagueDue" class="text-3xl font-black font-mono text-emerald-400 mt-1">$0.00</div>
-          <span class="text-[10px] font-mono text-emerald-500/80">Remit to AAFL Headquarters</span>
-        </div>
-      </div>
-
-      <!-- ITEMIZATION TABLE -->
-      <div class="border border-slate-800 rounded-xl overflow-hidden">
-        <table class="w-full text-left text-sm font-mono">
-          <thead class="bg-slate-950 text-slate-400 text-xs uppercase border-b border-slate-800">
-            <tr>
-              <th class="py-3 px-4">Settlement Item</th>
-              <th class="py-3 px-4 text-center">Quantity</th>
-              <th class="py-3 px-4 text-right">League Rate</th>
-              <th class="py-3 px-4 text-right">League Total</th>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead>
+            <tr class="text-[11px] uppercase text-slate-400 border-b border-slate-800 font-mono">
+              <th class="py-3 pl-2">Rank</th>
+              <th class="py-3">Angler / Entry</th>
+              <th class="py-3">Member ID</th>
+              <th class="py-3 text-right">Official Net</th>
+              <th class="py-3 text-right text-amber-400">Big Bass</th>
+              <th class="py-3 text-right text-emerald-400">Cash Payout</th>
+              <th class="py-3 text-right pr-2 text-cyan-300">Event Points</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-800 text-xs">
-            <tr>
-              <td class="py-3 px-4 font-bold text-white">
-                New Angler Memberships
-                <div class="text-[10px] text-slate-400 font-sans">1-Calendar-Year AAFL membership cards issued on event day</div>
-              </td>
-              <td id="qtyMembers" class="py-3 px-4 text-center font-bold">0</td>
-              <td class="py-3 px-4 text-right text-slate-300">$45.00</td>
-              <td id="subtotalMembers" class="py-3 px-4 text-right font-black text-white">$0.00</td>
-            </tr>
-            <tr>
-              <td class="py-3 px-4 font-bold text-white">
-                <span id="labelSanctionTitle">League Sanction Fee</span>
-                <div id="labelSanctionDesc" class="text-[10px] text-slate-400 font-sans">League trail operations, digital scales & leaderboard platform</div>
-              </td>
-              <td id="qtyAnglers" class="py-3 px-4 text-center font-bold">0</td>
-              <td id="rateAnglers" class="py-3 px-4 text-right text-slate-300">$5.00</td>
-              <td id="subtotalAnglers" class="py-3 px-4 text-right font-black text-white">$0.00</td>
-            </tr>
-            <tr class="bg-emerald-950/20 text-emerald-300 font-bold text-sm">
-              <td colspan="3" class="py-4 px-4 text-right uppercase tracking-wider text-xs">Total Balance Owed to AAFL:</td>
-              <td id="grandTotalLeague" class="py-4 px-4 text-right font-black text-emerald-400 text-base">$0.00</td>
-            </tr>
+          <tbody id="auditTableBody" class="divide-y divide-slate-800 font-mono text-xs">
+            <tr><td colspan="7" class="py-8 text-center text-slate-500">Loading event audit data...</td></tr>
           </tbody>
         </table>
       </div>
-
-      <!-- NEW MEMBERS BREAKDOWN LIST -->
-      <div class="space-y-2">
-        <h3 class="text-xs font-black uppercase text-slate-400 tracking-wider">New Members Registered for this Event:</h3>
-        <div id="newMembersList" class="bg-slate-950 border border-slate-800 rounded-xl p-3 max-h-36 overflow-y-auto space-y-1 font-mono text-xs text-slate-300">
-          <p class="text-slate-500 text-center py-2">No new memberships registered on event day.</p>
-        </div>
-      </div>
-
-      <!-- INSTRUCTIONS -->
-      <div class="p-4 bg-slate-950/60 border border-slate-800 rounded-xl text-xs space-y-1 text-slate-400 font-mono">
-        <div class="font-bold text-white uppercase">Remittance & Audit Policy:</div>
-        <div>1. Remit total league funds within 48 hours of event completion.</div>
-        <div>2. Official copies are sent directly to <span class="text-amber-400">support@theamericanfishingleague.com</span>.</div>
-      </div>
-
     </div>
 
   </div>
@@ -153,198 +104,374 @@
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdqb3hyb3N5Ym9hcHdmcWxmZHllIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg3MDEwMzQsImV4cCI6MjEwNDI3NzAzNH0.SFcX-NYJgL8lGv5QP2HXN83eaL7x2v0KCJonJXYoUAE';
     const client = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    let activeTournament = null;
-    let tournamentParticipants = [];
-    let newMembersList = [];
-
-    const LEAGUE_MEMBER_CUT = 45.00;
+    let currentTournament = null;
+    let participants = [];
+    let stageWeights = [];
+    let computedRows = [];
 
     function getTargetTournamentId() {
       const p = new URLSearchParams(window.location.search);
       return p.get('tid') || localStorage.getItem('aafl_active_tid');
     }
 
+    function isBctTrail(tourn) {
+      return tourn && (
+        tourn.trail_series === 'AAFL - Blue Collar Trail' ||
+        (tourn.title && tourn.title.toUpperCase().includes('BCT'))
+      );
+    }
+
+    function isWeekendWarriorTrail(tourn) {
+      return tourn && (
+        tourn.trail_series === 'AAFL - Weekend Warrior Series' ||
+        (tourn.title && tourn.title.toLowerCase().includes('weekend warrior'))
+      );
+    }
+
+    /**
+     * Trail-Specific Point Scale Calculator:
+     * - Blue Collar Trail (BCT): 100 pts for 1st, -2 pts per place (20 pt floor if fish weighed; 10 pts participation if 0.00 lbs)
+     * - Weekend Warrior Series: 200 pts for 1st, -2 pts per place (50 pt floor if fish weighed; 25 pts participation if 0.00 lbs)
+     */
+    function computeEventPoints(rankIndex, netWeight, tourn) {
+      const hasFish = parseFloat(netWeight) > 0;
+
+      if (isWeekendWarriorTrail(tourn)) {
+        if (!hasFish) return 25;
+        return Math.max(50, 200 - (rankIndex * 2));
+      }
+
+      // Default / Blue Collar Trail (100-Point Scale)
+      if (!hasFish) return 10;
+      return Math.max(20, 100 - (rankIndex * 2));
+    }
+
+    // BCT Unified 1-in-6 Payout Engine
+    function computeBctPayouts(totalEntries) {
+      if (totalEntries <= 0) return [];
+      const netPurse = totalEntries * 65.00;
+      const placesPaid = totalEntries < 6 ? 1 : Math.floor(totalEntries / 6) + 1;
+      if (placesPaid === 1) return [netPurse];
+      if (placesPaid === 2) {
+        const second = Math.max(80.0, Math.round((netPurse * 0.35) / 5.0) * 5.0);
+        return [netPurse - second, second];
+      }
+      const minCheck = 80.0;
+      const remPlaces = placesPaid - 1;
+      let weights = [];
+      for (let i = 0; i < remPlaces; i++) weights.push(Math.pow(remPlaces - i, 1.75));
+      const sumWeights = weights.reduce((a, b) => a + b, 0);
+      const w2nd = weights[0] / sumWeights;
+
+      let targetFirst = Math.max(Math.round((netPurse * 0.33) / 10.0) * 10.0, minCheck * 2.5);
+      const surplusTest = (netPurse - targetFirst) - (remPlaces * minCheck);
+      if (minCheck + surplusTest * w2nd >= targetFirst) {
+        targetFirst = Math.round((netPurse * 0.48) / 10.0) * 10.0;
+      }
+
+      const remPurse = netPurse - targetFirst;
+      const surplus = remPurse - (remPlaces * minCheck);
+      let lowerPlaces = weights.map(w => Math.round((minCheck + (surplus * (w / sumWeights))) / 5.0) * 5.0);
+      lowerPlaces[0] += (netPurse - (targetFirst + lowerPlaces.reduce((a, b) => a + b, 0)));
+      return [targetFirst, ...lowerPlaces];
+    }
+
+    // Weekend Warrior Top 20% Payout Engine
+    function computeWeekendWarriorPayouts(totalBoats) {
+      if (totalBoats <= 0) return [];
+      const minPayout = totalBoats > 75 ? 450.0 : 350.0;
+      const netPurse = totalBoats * 350.0 * 0.80;
+      const placesPaid = Math.max(1, Math.round(totalBoats * 0.20));
+      if (placesPaid === 1) return [netPurse];
+      if (placesPaid === 2) return [netPurse - minPayout, minPayout];
+      const lastPlace = minPayout;
+      const nMid = placesPaid - 2;
+      let targetFirst = totalBoats * 100.0;
+      const remForMid = netPurse - targetFirst - lastPlace;
+      if (nMid > 0) {
+        let decayWeights = [];
+        for (let i = 0; i < nMid; i++) decayWeights.push(Math.pow(nMid - i, 1.45));
+        const sumW = decayWeights.reduce((a, b) => a + b, 0);
+        if (minPayout + (remForMid - nMid * minPayout) * (decayWeights[0] / sumW) >= targetFirst) {
+          targetFirst = (netPurse - lastPlace) * 0.55;
+        }
+      }
+      const maxFirst = netPurse - (placesPaid - 1) * minPayout;
+      const firstPlace = Math.round(Math.min(maxFirst, targetFirst) / 25.0) * 25.0;
+      const remPurse = netPurse - firstPlace - lastPlace;
+      const surplus = remPurse - (nMid * minPayout);
+      let decayWeights = [];
+      for (let i = 0; i < nMid; i++) decayWeights.push(Math.pow(nMid - i, 1.45));
+      const weightSum = decayWeights.reduce((a, b) => a + b, 0);
+      let midPayouts = decayWeights.map(w => Math.round((minPayout + (surplus * (w / weightSum))) / 25.0) * 25.0);
+      midPayouts[0] += (netPurse - (firstPlace + lastPlace + midPayouts.reduce((a, b) => a + b, 0)));
+      return [firstPlace, ...midPayouts, lastPlace];
+    }
+
+    function getWeekendWarriorBigBass(boats) {
+      if (boats <= 0) return 0;
+      const tier = Math.min(4, Math.floor((boats - 1) / 25) + 1);
+      return Math.min(1000, tier * 250);
+    }
+
+    function extractMemberNumber(displayName) {
+      const m = (displayName || '').match(/\b(2027-\d+)\b/);
+      return m ? m[1] : null;
+    }
+
+    function cleanAnglerDisplayName(displayName) {
+      return (displayName || '')
+        .replace(/^Boat #\d+\s*(\[NON-BOATER\])?\s*-\s*/i, '')
+        .replace(/^\[NON-BOATER\]\s*/i, '')
+        .replace(/\s*\(Paired w\/.*\)$/i, '')
+        .replace(/\s*\(2027-\d+\)/g, '')
+        .trim();
+    }
+
     window.addEventListener('DOMContentLoaded', async () => {
-      document.getElementById('auditTimestamp').innerText = new Date().toLocaleString();
       await loadAuditData();
     });
 
     async function loadAuditData() {
-      const tid = getTargetTournamentId();
-      if (!tid) {
-        alert('No tournament selected.');
-        window.location.href = 'register.html';
+      const targetId = getTargetTournamentId();
+      let query = client.from('tournaments').select('*');
+      if (targetId) {
+        query = query.eq('id', targetId);
+      } else {
+        query = query.eq('is_active', true).order('created_at', { ascending: false });
+      }
+
+      const { data: tData } = await query.limit(1);
+      if (!tData || tData.length === 0) {
+        document.getElementById('auditTitle').innerText = 'NO EVENT FOUND';
         return;
       }
 
-      document.getElementById('linkBack').href = `register.html?tid=${tid}`;
+      currentTournament = tData[0];
+      document.getElementById('linkResults').href = `results.html?tid=${currentTournament.id}`;
+      document.getElementById('linkRegister').href = `register.html?tid=${currentTournament.id}`;
+      document.getElementById('auditTitle').innerText = currentTournament.title.toUpperCase();
+      document.getElementById('auditMeta').innerText = `Venue: ${currentTournament.lake_name || 'TBD'} • Date: ${currentTournament.event_date || 'TBD'}`;
 
-      // 1. Fetch Tournament
-      if (navigator.onLine) {
-        try {
-          const { data } = await client.from('tournaments').select('*').eq('id', tid).single();
-          activeTournament = data;
-        } catch (e) {
-          const cached = JSON.parse(localStorage.getItem('cached_tournaments') || '[]');
-          activeTournament = cached.find(t => t.id === tid);
-        }
+      const isBCT = isBctTrail(currentTournament);
+      const isWW = isWeekendWarriorTrail(currentTournament);
+
+      const trailBadge = document.getElementById('auditTrailBadge');
+      trailBadge.innerText = currentTournament.trail_series || 'AAFL TRAIL';
+
+      const divBadge = document.getElementById('auditDivisionBadge');
+      if (isBCT && currentTournament.division) {
+        divBadge.innerText = `DIVISION: ${currentTournament.division}`;
+        divBadge.classList.remove('hidden');
       } else {
-        const cached = JSON.parse(localStorage.getItem('cached_tournaments') || '[]');
-        activeTournament = cached.find(t => t.id === tid);
+        divBadge.classList.add('hidden');
       }
 
-      if (!activeTournament) return;
-
-      document.getElementById('auditEventTitle').innerText = activeTournament.title.toUpperCase();
-      document.getElementById('auditTrailBadge').innerText = activeTournament.trail_series || 'AAFL';
-      document.getElementById('slipTitle').innerText = `${activeTournament.title} - FINANCIAL AUDIT`;
-      document.getElementById('slipDetails').innerText = `Venue: ${activeTournament.lake_name || 'Tournament Water'} • Date: ${activeTournament.event_date || 'TBD'} • PIN: ${activeTournament.pin}`;
-
-      // 2. Fetch Participants (online + offline merged)
-      let fetchedParticipants = [];
-      if (navigator.onLine) {
-        try {
-          const { data } = await client
-            .from('tournament_participants')
-            .select('*')
-            .eq('tournament_id', tid);
-          fetchedParticipants = data || [];
-        } catch (e) {
-          fetchedParticipants = JSON.parse(localStorage.getItem(`cached_participants_${tid}`) || '[]');
-        }
-      } else {
-        fetchedParticipants = JSON.parse(localStorage.getItem(`cached_participants_${tid}`) || '[]');
+      const finBadge = document.getElementById('finalizedStatusBadge');
+      if (currentTournament.is_finalized) {
+        finBadge.innerText = '✅ FINALIZED & POINTS POSTED';
+        finBadge.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        document.getElementById('btnFinalizeEvent').innerText = '🔄 Re-Sync Final Points';
       }
 
-      const offlineParticipants = JSON.parse(localStorage.getItem(`offline_roster_${tid}`) || '[]');
-      const partMap = new Map();
-      fetchedParticipants.forEach(p => partMap.set(p.id, p));
-      offlineParticipants.forEach(p => partMap.set(p.id, p));
-      tournamentParticipants = Array.from(partMap.values());
-      const totalAnglers = tournamentParticipants.length;
+      const { data: pData } = await client
+        .from('tournament_participants')
+        .select('*')
+        .eq('tournament_id', currentTournament.id);
+      participants = pData || [];
 
-      // 3. Fetch New Members Registered on Event Date
-      if (navigator.onLine) {
-        try {
-          let memberQuery = client.from('anglers_membership').select('*');
-          if (activeTournament.event_date) {
-            memberQuery = memberQuery.eq('joined_date', activeTournament.event_date);
-          }
-          const { data: mData } = await memberQuery;
-          newMembersList = mData || [];
-        } catch (e) {
-          newMembersList = [];
-        }
-      }
-      const totalNewMembers = newMembersList.length;
+      const { data: wData } = await client
+        .from('official_stage_weights')
+        .select('*')
+        .eq('tournament_id', currentTournament.id);
+      stageWeights = wData || [];
 
-      // 4. Trail-Specific League Fee Calculation
-      const isWW = activeTournament.trail_series === 'AAFL - Weekend Warrior Series' ||
-                   (activeTournament.title && activeTournament.title.toLowerCase().includes('weekend warrior'));
-
-      const leagueAnglerCut = isWW ? 70.00 : 5.00; // $70/boat for WW (20% house retention), $5/boat for BCT
-      
-      if (isWW) {
-        document.getElementById('labelSanctionTitle').innerText = 'AAFL Retention (20% Cut)';
-        document.getElementById('labelSanctionDesc').innerText = 'League purse retention from $350 entry fee ($70 / boat)';
-        document.getElementById('labelSanctionSub').innerText = 'Subject to $70 / boat AAFL retention';
-        document.getElementById('rateAnglers').innerText = '$70.00';
-      } else {
-        document.getElementById('labelSanctionTitle').innerText = 'Tournament Angler Sanction Fee';
-        document.getElementById('labelSanctionDesc').innerText = 'League trail operations, digital scales & leaderboard fee';
-        document.getElementById('labelSanctionSub').innerText = 'Subject to $5 / boat sanction fee';
-        document.getElementById('rateAnglers').innerText = '$5.00';
-      }
-
-      const membersTotal = totalNewMembers * LEAGUE_MEMBER_CUT;
-      const anglersTotal = totalAnglers * leagueAnglerCut;
-      const grandTotalDue = membersTotal + anglersTotal;
-
-      // 5. Update UI
-      document.getElementById('valTotalAnglers').innerText = totalAnglers;
-      document.getElementById('valNewMembers').innerText = totalNewMembers;
-      document.getElementById('valTotalLeagueDue').innerText = `$${grandTotalDue.toFixed(2)}`;
-
-      document.getElementById('qtyMembers').innerText = totalNewMembers;
-      document.getElementById('subtotalMembers').innerText = `$${membersTotal.toFixed(2)}`;
-
-      document.getElementById('qtyAnglers').innerText = totalAnglers;
-      document.getElementById('subtotalAnglers').innerText = `$${anglersTotal.toFixed(2)}`;
-
-      document.getElementById('grandTotalLeague').innerText = `$${grandTotalDue.toFixed(2)}`;
-
-      // 6. Populate New Members List
-      const memberContainer = document.getElementById('newMembersList');
-      if (newMembersList.length > 0) {
-        memberContainer.innerHTML = '';
-        newMembersList.forEach(m => {
-          const row = document.createElement('div');
-          row.className = 'flex justify-between items-center py-1 border-b border-slate-900';
-          row.innerHTML = `
-            <span><strong class="text-amber-400">${m.member_number}</strong> - ${m.full_name}</span>
-            <span class="text-emerald-400">Card Issued ($45 due)</span>
-          `;
-          memberContainer.appendChild(row);
-        });
-      }
+      buildAuditRows();
     }
 
-    function sendAuditEmail() {
-      if (!activeTournament) return;
+    function buildAuditRows() {
+      const isBCT = isBctTrail(currentTournament);
+      const isWW = isWeekendWarriorTrail(currentTournament);
+      const payingCount = Math.max(participants.length, stageWeights.length);
 
-      const totalAnglers = tournamentParticipants.length;
-      const totalNewMembers = newMembersList.length;
+      let dollarPayouts = [];
+      let grossPurse = 0;
+      let netPurse = 0;
+      let bbPot = 0;
 
-      const isWW = activeTournament.trail_series === 'AAFL - Weekend Warrior Series' ||
-                   (activeTournament.title && activeTournament.title.toLowerCase().includes('weekend warrior'));
-      const leagueAnglerCut = isWW ? 70.00 : 5.00;
+      if (isBCT) {
+        dollarPayouts = computeBctPayouts(payingCount);
+        netPurse = payingCount * 65.00;
+        bbPot = payingCount * 20.00;
+        grossPurse = (payingCount * 80.00) + bbPot;
+        document.getElementById('hudPointsRule').innerText = 'BCT 100-Pt Scale';
+        document.getElementById('pointsRoutingNote').innerText = `Division: ${currentTournament.division || 'General'} (Tracked separately per division + summed into BCT Yearly Total)`;
+      } else if (isWW) {
+        dollarPayouts = computeWeekendWarriorPayouts(payingCount);
+        netPurse = payingCount * 350.00 * 0.80;
+        bbPot = getWeekendWarriorBigBass(payingCount);
+        grossPurse = (payingCount * 350.00) + bbPot;
+        document.getElementById('hudPointsRule').innerText = 'WW 200-Pt Scale';
+        document.getElementById('pointsRoutingNote').innerText = 'Weekend Warrior Series Points (Isolated completely from Blue Collar Trail)';
+      } else {
+        const fee = parseFloat(currentTournament.entry_fee) || 150.00;
+        const cut = (parseFloat(currentTournament.house_retention_pct) || 10.00) / 100;
+        grossPurse = payingCount * fee;
+        netPurse = grossPurse * (1 - cut);
+        document.getElementById('hudPointsRule').innerText = '100-Pt Scale';
+        document.getElementById('pointsRoutingNote').innerText = 'Open Event Standings';
+      }
 
-      const membersTotal = totalNewMembers * LEAGUE_MEMBER_CUT;
-      const anglersTotal = totalAnglers * leagueAnglerCut;
-      const grandTotalDue = membersTotal + anglersTotal;
+      document.getElementById('hudEntries').innerText = payingCount;
+      document.getElementById('hudGross').innerText = `$${grossPurse.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+      document.getElementById('hudNetPurse').innerText = `$${netPurse.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+      document.getElementById('hudBigBassPot').innerText = `$${bbPot.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+      document.getElementById('placesPaidTag').innerText = `${dollarPayouts.length} Places Paid`;
 
-      const subject = encodeURIComponent(`AAFL Tournament Financial Settlement: ${activeTournament.title} (${activeTournament.event_date || 'Event Day'})`);
-
-      let newMembersText = totalNewMembers > 0
-        ? newMembersList.map(m => ` - ${m.member_number}: ${m.full_name} (${m.phone || 'No phone'})`).join('\n')
-        : ' None registered on event date.';
-
-      const body = encodeURIComponent(
-        `AMERICAN ANGLERS FISHING LEAGUE\n` +
-        `OFFICIAL POST-TOURNAMENT FINANCIAL AUDIT & SETTLEMENT\n` +
-        `--------------------------------------------------\n\n` +
-        `EVENT INFORMATION:\n` +
-        `Series: ${activeTournament.trail_series || 'AAFL'}\n` +
-        `Event: ${activeTournament.title}\n` +
-        `Division: ${activeTournament.division || 'Open'}\n` +
-        `Body of Water: ${activeTournament.lake_name}\n` +
-        `Event Date: ${activeTournament.event_date}\n` +
-        `Audit Timestamp: ${new Date().toLocaleString()}\n\n` +
-        `PARTICIPATION AUDIT:\n` +
-        `Total Boats Registered: ${totalAnglers}\n` +
-        `New AAFL Memberships Issued: ${totalNewMembers}\n\n` +
-        `FINANCIAL BREAKDOWN DUE TO LEAGUE:\n` +
-        `1. New Memberships (${totalNewMembers} x $45.00): $${membersTotal.toFixed(2)}\n` +
-        `2. ${isWW ? 'AAFL Retention (20% Cut)' : 'Angler Sanction Fees'} (${totalAnglers} x $${leagueAnglerCut.toFixed(2)}): $${anglersTotal.toFixed(2)}\n` +
-        `--------------------------------------------------\n` +
-        `TOTAL SETTLEMENT DUE TO AAFL: $${grandTotalDue.toFixed(2)}\n\n` +
-        `NEW MEMBERS REGISTERED FOR THIS EVENT:\n` +
-        `${newMembersText}\n\n` +
-        `Certified by Tournament Director Console.\n`
-      );
-
-      window.location.href = `mailto:support@theamericanfishingleague.com?subject=${subject}&body=${body}`;
-    }
-  </script>
-
-  <!-- SERVICE WORKER REGISTRATION -->
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js')
-          .then(() => console.log('Offline service worker registered.'))
-          .catch(err => console.warn('Service worker registration failed:', err));
+      // Combine all registered participants with their locked weights (0.00 lbs if no fish weighed)
+      const merged = participants.map(p => {
+        const w = stageWeights.find(item => item.participant_id === p.id);
+        const netWt = w ? parseFloat(w.net_weight || w.net_weight_lbs || 0) : 0;
+        const bbWt = w ? parseFloat(w.big_bass_weight || w.big_bass_weight_lbs || 0) : 0;
+        const isNB = (p.display_name || '').toUpperCase().includes('[NON-BOATER]');
+        return {
+          participant_id: p.id,
+          raw_display_name: p.display_name,
+          clean_name: cleanAnglerDisplayName(p.display_name),
+          member_number: extractMemberNumber(p.display_name),
+          role: isNB ? 'non-boater' : 'boater',
+          net_weight: netWt,
+          big_bass_weight: bbWt
+        };
       });
+
+      // Sort by net_weight descending, tie-break by big_bass_weight descending
+      merged.sort((a, b) => {
+        if (b.net_weight !== a.net_weight) return b.net_weight - a.net_weight;
+        return b.big_bass_weight - a.big_bass_weight;
+      });
+
+      computedRows = merged.map((row, idx) => {
+        const rank = idx + 1;
+        const cashPrize = (row.net_weight > 0 && idx < dollarPayouts.length) ? dollarPayouts[idx] : 0;
+        const pts = computeEventPoints(idx, row.net_weight, currentTournament);
+        return {
+          ...row,
+          rank,
+          cash_payout: cashPrize,
+          points: pts
+        };
+      });
+
+      const tbody = document.getElementById('auditTableBody');
+      tbody.innerHTML = '';
+
+      if (computedRows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-500">No entries registered for this event.</td></tr>';
+        return;
+      }
+
+      computedRows.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.className = r.rank === 1 ? 'bg-amber-500/10 text-amber-300 font-bold' : 'text-slate-200';
+        tr.innerHTML = `
+          <td class="py-3 pl-2 font-black">${r.rank === 1 ? '🥇 1st' : r.rank === 2 ? '🥈 2nd' : r.rank === 3 ? '🥉 3rd' : `${r.rank}th`}</td>
+          <td class="py-3 font-sans font-bold text-white">${r.raw_display_name}</td>
+          <td class="py-3 text-amber-400">${r.member_number || 'Guest'}</td>
+          <td class="py-3 text-right font-black text-emerald-400">${r.net_weight.toFixed(2)} lbs</td>
+          <td class="py-3 text-right text-amber-400">${r.big_bass_weight > 0 ? r.big_bass_weight.toFixed(2) + ' lbs' : '-'}</td>
+          <td class="py-3 text-right font-bold text-emerald-300">${r.cash_payout > 0 ? '$' + r.cash_payout.toLocaleString('en-US', { minimumFractionDigits: 2 }) : '-'}</td>
+          <td class="py-3 text-right pr-2 font-black text-cyan-300">${r.points} pts</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function finalizeTournamentAndPoints() {
+      if (!currentTournament || computedRows.length === 0) {
+        alert('No entries available to finalize.');
+        return;
+      }
+
+      const isBCT = isBctTrail(currentTournament);
+      const isWW = isWeekendWarriorTrail(currentTournament);
+      const trailName = isBCT
+        ? 'AAFL - Blue Collar Trail'
+        : isWW
+          ? 'AAFL - Weekend Warrior Series'
+          : (currentTournament.trail_series || 'Open Tournament');
+
+      const divisionName = isBCT ? (currentTournament.division || 'General') : null;
+      const seasonYear = currentTournament.event_date
+        ? parseInt(currentTournament.event_date.substring(0, 4), 10)
+        : new Date().getFullYear();
+
+      const confirmMsg = isBCT
+        ? `Finalize "${currentTournament.title}" and award BCT points?\n\n• Division: ${divisionName}\n• Also adds to each angler's ${seasonYear} BCT Yearly Overall Total across divisions.`
+        : `Finalize "${currentTournament.title}" and award Weekend Warrior Series points?\n\n• Stored strictly under Weekend Warrior (${seasonYear}) — completely separate from BCT.`;
+
+      if (!confirm(confirmMsg)) return;
+
+      const btn = document.getElementById('btnFinalizeEvent');
+      btn.disabled = true;
+      btn.innerText = 'Posting Official Points...';
+
+      try {
+        // Clear previous points for this tournament if re-finalizing
+        await client
+          .from('tournament_points')
+          .delete()
+          .eq('tournament_id', currentTournament.id);
+
+        const pointsPayload = computedRows.map(r => ({
+          tournament_id: currentTournament.id,
+          participant_id: r.participant_id,
+          season_year: seasonYear,
+          trail_series: trailName,
+          division: divisionName,
+          angler_name: r.clean_name,
+          member_number: r.member_number,
+          angler_role: r.role,
+          finish_rank: r.rank,
+          net_weight: r.net_weight,
+          big_bass_weight: r.big_bass_weight,
+          base_points: r.points,
+          big_bass_bonus: 0,
+          total_points: r.points,
+          awarded_at: new Date().toISOString()
+        }));
+
+        const { error: ptsError } = await client
+          .from('tournament_points')
+          .insert(pointsPayload);
+
+        if (ptsError) {
+          btn.disabled = false;
+          btn.innerText = '🔒 Finalize Event & Award Points';
+          alert('Error saving points: ' + ptsError.message);
+          return;
+        }
+
+        // Mark tournament as finalized
+        await client
+          .from('tournaments')
+          .update({
+            is_finalized: true,
+            finalized_at: new Date().toISOString()
+          })
+          .eq('id', currentTournament.id);
+
+        btn.disabled = false;
+        btn.innerText = '✅ Finalized & Points Posted';
+        document.getElementById('finalizedStatusBadge').innerText = '✅ FINALIZED & POINTS POSTED';
+        document.getElementById('finalizedStatusBadge').className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+
+        alert(`Event finalized! ${pointsPayload.length} official point records have been posted to ${trailName}${divisionName ? ` (${divisionName} Division + BCT Yearly Total)` : ''}.`);
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerText = '🔒 Finalize Event & Award Points';
+        alert('Finalization error: ' + err.message);
+      }
     }
   </script>
 </body>
