@@ -2,23 +2,21 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>AAFL - Official Member Registry & Waiver Log</title>
+  <title>AAFL - Official Member Registry</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
+    /* Print styling: isolates the digital badge when printing or saving as PDF */
     @media print {
       body * {
         visibility: hidden !important;
       }
-
-      /* Mode 1: Single Membership Card Print */
-      body.print-card #printableCard,
-      body.print-card #printableCard * {
+      #printableCard, #printableCard * {
         visibility: visible !important;
       }
-      body.print-card #printableCard {
+      #printableCard {
         position: absolute;
         left: 50%;
         top: 20%;
@@ -29,58 +27,7 @@
         color: #000 !important;
         background: #fff !important;
       }
-      body.print-card #printableCard span,
-      body.print-card #printableCard div,
-      body.print-card #printableCard h2 {
-        color: #000 !important;
-      }
-
-      /* Mode 2: Full Signed Waivers Audit Report Print */
-      body.print-waiver-report #printableWaiverReport,
-      body.print-waiver-report #printableWaiverReport * {
-        visibility: visible !important;
-      }
-      body.print-waiver-report #printableWaiverReport {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        background: #fff !important;
-        color: #000 !important;
-        border: none !important;
-        box-shadow: none !important;
-        padding: 12mm !important;
-      }
-      body.print-waiver-report #printableWaiverReport th,
-      body.print-waiver-report #printableWaiverReport td,
-      body.print-waiver-report #printableWaiverReport span,
-      body.print-waiver-report #printableWaiverReport div,
-      body.print-waiver-report #printableWaiverReport h2,
-      body.print-waiver-report #printableWaiverReport p {
-        color: #000 !important;
-        border-color: #cbd5e1 !important;
-      }
-      body.print-waiver-report .no-print {
-        display: none !important;
-      }
-
-      /* Mode 3: Individual Signed Waiver Receipt Print */
-      body.print-single-waiver #printableSingleWaiver,
-      body.print-single-waiver #printableSingleWaiver * {
-        visibility: visible !important;
-      }
-      body.print-single-waiver #printableSingleWaiver {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        background: #fff !important;
-        color: #000 !important;
-        border: 2px solid #000 !important;
-        box-shadow: none !important;
-        padding: 15mm !important;
-      }
-      body.print-single-waiver #printableSingleWaiver * {
+      #printableCard span, #printableCard div, #printableCard h2 {
         color: #000 !important;
       }
     }
@@ -95,19 +42,21 @@
       <div>
         <div class="flex items-center gap-2">
           <span class="text-xs font-black uppercase text-amber-400 tracking-widest">American Anglers Fishing League</span>
-          <span id="roleBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded uppercase bg-slate-800 text-slate-400 border border-slate-700">Checking Access...</span>
+          <span id="coachMontyBadge" class="hidden text-[10px] font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-500/40 px-2 py-0.5 rounded uppercase">
+            ★ COACH MONTY ADMIN (EDIT ENABLED)
+          </span>
         </div>
-        <h1 class="text-2xl font-black text-white uppercase mt-0.5">Official Angler Membership & Waiver Registry</h1>
+        <h1 class="text-2xl font-black text-white uppercase mt-0.5">Official Angler Membership Roster</h1>
         <p class="text-xs font-mono text-slate-400 mt-1">1-Calendar-Year Active Registry • Series Starting 2027-00001</p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <a href="waiver-print.html" target="_blank" class="px-3.5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-lg border border-slate-700">
-          📄 Blank Paper Waiver
-        </a>
-        <button id="btnAddMember" onclick="openNewMemberModal()" class="hidden px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-black text-xs uppercase rounded-lg shadow-lg transition">
+        <button onclick="openNewMemberModal()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-black text-xs uppercase rounded-lg shadow-lg transition">
           + Register New Member
         </button>
+        <a href="waiver-print.html" target="_blank" class="px-3.5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-lg border border-slate-700">
+          📄 Print Paper Waiver
+        </a>
         <a href="register.html" class="px-3.5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-lg border border-slate-700">
           ← Tournament Desk
         </a>
@@ -115,13 +64,13 @@
     </div>
 
     <!-- SEARCH & METRIC HUD -->
-    <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
       <div class="md:col-span-2 bg-slate-900 border border-slate-800 p-3.5 rounded-xl flex items-center">
         <input 
           type="text" 
           id="memberSearchInput" 
-          oninput="handleSearch(this.value)" 
-          placeholder="🔍 Search by angler name, #ID (2027-XXXXX), or phone..." 
+          oninput="filterMembers(this.value)" 
+          placeholder="🔍 Search member by name, #ID (2027-XXXXX), or phone..." 
           class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-sm text-white font-mono focus:outline-none focus:border-blue-500" 
         />
       </div>
@@ -130,50 +79,13 @@
         <span id="activeCount" class="text-2xl font-black font-mono text-emerald-400">0</span>
       </div>
       <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-xl flex justify-between items-center">
-        <span class="text-xs font-bold text-slate-400 uppercase">Waivers Signed</span>
-        <span id="waiverSignedCount" class="text-2xl font-black font-mono text-cyan-400">0</span>
-      </div>
-      <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-xl flex justify-between items-center">
         <span class="text-xs font-bold text-slate-400 uppercase">Expired / Pending</span>
         <span id="expiredCount" class="text-2xl font-black font-mono text-amber-400">0</span>
       </div>
     </div>
 
-    <!-- NAVIGATION TABS -->
-    <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-800 pb-3">
-      <div class="flex items-center gap-2">
-        <button 
-          id="tabMembersBtn" 
-          onclick="switchTab('members')" 
-          class="px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition bg-blue-600 text-white shadow-lg flex items-center gap-2"
-        >
-          <span>🪪 Membership Roster</span>
-          <span id="tabMemberBadge" class="bg-slate-950/60 text-blue-200 px-2 py-0.5 rounded font-mono text-[10px]">0</span>
-        </button>
-
-        <button 
-          id="tabWaiversBtn" 
-          onclick="switchTab('waivers')" 
-          class="px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition bg-slate-900 text-slate-400 border border-slate-800 hover:text-white flex items-center gap-2"
-        >
-          <span>✍️ Signed Waivers Log</span>
-          <span id="tabWaiverBadge" class="bg-slate-800 text-cyan-300 px-2 py-0.5 rounded font-mono text-[10px]">0</span>
-        </button>
-      </div>
-
-      <!-- PRINT ALL SIGNED WAIVERS BUTTON (VISIBLE ON WAIVERS TAB) -->
-      <div id="waiverTabActions" class="hidden flex items-center gap-2">
-        <button onclick="loadAllData()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-lg border border-slate-700">
-          ↻ Sync Log
-        </button>
-        <button onclick="printFullWaiverReport()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase rounded-lg shadow-lg transition flex items-center gap-1.5">
-          <span>🖨️ Print Signed Waivers Report</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- TAB 1: MEMBERSHIP ROSTER TABLE -->
-    <div id="membersTabPanel" class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-3">
+    <!-- ROSTER TABLE -->
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-3">
       <div class="overflow-x-auto">
         <table class="w-full text-left text-sm">
           <thead>
@@ -181,9 +93,9 @@
               <th class="py-3 pl-3">Member ID</th>
               <th class="py-3">Angler Name</th>
               <th class="py-3">Phone</th>
+              <th class="py-3">Waiver</th>
               <th class="py-3">Expires On</th>
-              <th class="py-3">Card Status</th>
-              <th class="py-3">Liability Waiver</th>
+              <th class="py-3">Status</th>
               <th class="py-3 text-right pr-3">Card & Actions</th>
             </tr>
           </thead>
@@ -194,111 +106,9 @@
       </div>
     </div>
 
-    <!-- TAB 2: SIGNED WAIVERS LOG PANEL -->
-    <div id="waiversTabPanel" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
-      <div id="printableWaiverReport" class="space-y-4">
-        <div class="flex justify-between items-end border-b border-slate-800 pb-3">
-          <div>
-            <span class="text-[10px] font-black uppercase tracking-widest text-amber-400 block">American Anglers Fishing League • Legal Compliance Archive</span>
-            <h2 class="text-lg font-black text-white uppercase">Official Signed Liability Waivers Log</h2>
-          </div>
-          <div class="text-right font-mono text-[11px] text-slate-400">
-            <div>Printed: <span id="reportPrintDate">--</span></div>
-            <div>Total Verified Waivers: <span id="reportTotalCount" class="font-bold text-white">0</span></div>
-          </div>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm">
-            <thead>
-              <tr class="text-[11px] uppercase text-slate-400 border-b border-slate-800 font-mono">
-                <th class="py-3 pl-3">Angler Name</th>
-                <th class="py-3">Member ID</th>
-                <th class="py-3">Phone</th>
-                <th class="py-3">Verification Method</th>
-                <th class="py-3">Electronic Signature</th>
-                <th class="py-3">Date & Time Signed</th>
-                <th class="py-3 text-right pr-3 no-print">Receipt</th>
-              </tr>
-            </thead>
-            <tbody id="waiverTableBody" class="divide-y divide-slate-800 font-mono text-xs">
-              <tr><td colspan="7" class="py-8 text-center text-slate-500">Loading signed waivers...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
   </div>
 
-  <!-- MODAL: INDIVIDUAL SIGNED WAIVER RECEIPT (VIEW & PRINT) -->
-  <div id="singleWaiverModal" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center p-4 z-50">
-    <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl max-w-xl w-full shadow-2xl space-y-4">
-      <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-        <h3 class="text-sm font-black text-white uppercase tracking-wider">Official Liability Waiver Record</h3>
-        <button onclick="closeSingleWaiverModal()" class="text-slate-400 hover:text-white font-bold">✕</button>
-      </div>
-
-      <div id="printableSingleWaiver" class="bg-slate-950 border border-slate-800 rounded-xl p-6 space-y-4">
-        <div class="border-b border-slate-800 pb-3 flex justify-between items-start">
-          <div>
-            <div class="text-[10px] font-black uppercase text-amber-400 tracking-widest">American Anglers Fishing League</div>
-            <h2 class="text-base font-black text-white uppercase mt-0.5">Release of Liability & Assumption of Risk</h2>
-          </div>
-          <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
-            VERIFIED ON FILE
-          </span>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3 text-xs font-mono bg-slate-900/60 p-3.5 rounded-lg border border-slate-800">
-          <div>
-            <span class="text-[10px] text-slate-400 uppercase block">Participant Name</span>
-            <span id="swName" class="font-bold text-white">--</span>
-          </div>
-          <div>
-            <span class="text-[10px] text-slate-400 uppercase block">Member ID / Boat</span>
-            <span id="swMemberId" class="font-bold text-amber-400">--</span>
-          </div>
-          <div>
-            <span class="text-[10px] text-slate-400 uppercase block">Phone Number</span>
-            <span id="swPhone" class="text-slate-300">--</span>
-          </div>
-          <div>
-            <span class="text-[10px] text-slate-400 uppercase block">Verification Method</span>
-            <span id="swMethod" class="font-bold text-cyan-300">--</span>
-          </div>
-        </div>
-
-        <div class="text-[11px] text-slate-300 leading-relaxed space-y-2 border-t border-b border-slate-800 py-3">
-          <p>
-            The participant named above has executed the official American Anglers Fishing League (AAFL) Release of Liability, Assumption of Risk, Boating Safety Certification, and Media Release Agreement, voluntarily assuming all risks associated with competitive tournament fishing and releasing AAFL, its directors, staff, and sponsors from liability.
-          </p>
-        </div>
-
-        <div class="flex justify-between items-end pt-1">
-          <div>
-            <span class="text-[10px] font-mono text-slate-400 uppercase block">Executed Signature / Record</span>
-            <div id="swSignature" class="text-xl font-serif italic text-emerald-400 font-bold mt-0.5">--</div>
-          </div>
-          <div class="text-right font-mono">
-            <span class="text-[10px] text-slate-400 uppercase block">Date & Timestamp</span>
-            <span id="swTimestamp" class="text-xs font-bold text-white">--</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="flex gap-2 pt-1">
-        <button onclick="printSingleWaiverReceipt()" class="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-black text-xs uppercase rounded-lg shadow-lg transition">
-          🖨️ Print Waiver Receipt
-        </button>
-        <button onclick="closeSingleWaiverModal()" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs uppercase rounded-lg border border-slate-700">
-          Close
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: ADD NEW MEMBER (COACH MONTY ONLY) -->
+  <!-- MODAL: ADD NEW MEMBER -->
   <div id="newMemberModal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
     <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl max-w-lg w-full shadow-2xl space-y-4">
       <div class="flex justify-between items-center border-b border-slate-800 pb-2">
@@ -343,12 +153,12 @@
           </div>
         </div>
 
-        <div class="bg-slate-950 border border-slate-800 p-3 rounded-lg">
-          <label class="text-xs font-bold uppercase text-amber-400 block mb-1">Liability Waiver Status</label>
-          <select id="mWaiverStatus" class="w-full p-2 bg-slate-900 border border-slate-700 rounded-lg text-white text-xs font-bold focus:border-amber-500 focus:outline-none">
-            <option value="unsigned">⚠️ Not Signed Yet (Prompt on Registration)</option>
-            <option value="Online">✅ Signed Online (Digital E-Signature)</option>
-            <option value="Paper Copy on File">📄 Paper Copy on File</option>
+        <div>
+          <label class="text-xs font-bold uppercase text-slate-400 block mb-1">Liability Waiver Status</label>
+          <select id="mWaiverStatus" class="w-full p-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-xs font-bold focus:border-blue-500 focus:outline-none">
+            <option value="unsigned">⚠️ Not Signed Yet (Send Digital Link)</option>
+            <option value="Paper Copy on File">✅ Signed — Paper Copy on File</option>
+            <option value="Digital Waiver">✅ Signed — Digital Waiver</option>
           </select>
         </div>
 
@@ -364,67 +174,74 @@
     </div>
   </div>
 
-  <!-- MODAL: EDIT MEMBER DETAILS (COACH MONTY ONLY) -->
-  <div id="editMemberModal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-    <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl max-w-lg w-full shadow-2xl space-y-4">
+  <!-- MODAL: EDIT EXISTING MEMBER (COACH MONTY ADMIN) -->
+  <div id="editMemberModal" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-purple-500/40 p-6 rounded-2xl max-w-lg w-full shadow-2xl space-y-4">
       <div class="flex justify-between items-center border-b border-slate-800 pb-2">
         <div>
-          <h3 class="text-lg font-black text-white uppercase">Edit Member Record</h3>
-          <p class="text-[11px] text-slate-400 font-mono" id="editMemberIdHeader">ID: 2027-00000</p>
+          <h3 class="text-lg font-black text-white uppercase">✏️ Edit Member Record</h3>
+          <p id="editCardNumLabel" class="text-[11px] font-mono text-amber-400">Card #2027-00000</p>
         </div>
         <button onclick="closeEditMemberModal()" class="text-slate-500 hover:text-white font-bold">✕</button>
       </div>
 
       <form id="editMemberForm" onsubmit="submitEditMember(event)" class="space-y-3">
         <input type="hidden" id="editRecordId" />
-        <div>
-          <label class="text-xs font-bold uppercase text-slate-400 block mb-1">Full Legal Name</label>
-          <input type="text" id="editFullName" required class="w-full p-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-sm focus:border-blue-500 focus:outline-none" />
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-bold uppercase text-slate-400 block mb-1">First Name</label>
+            <input type="text" id="editFirstName" required class="w-full p-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-sm focus:border-purple-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="text-xs font-bold uppercase text-slate-400 block mb-1">Last Name</label>
+            <input type="text" id="editLastName" required class="w-full p-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-sm focus:border-purple-500 focus:outline-none" />
+          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="text-xs font-bold uppercase text-slate-400 block mb-1">Phone Number</label>
-            <input type="tel" id="editPhone" class="w-full p-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-sm font-mono focus:border-blue-500 focus:outline-none" />
+            <input type="tel" id="editPhone" class="w-full p-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-sm font-mono focus:border-purple-500 focus:outline-none" />
           </div>
           <div>
             <label class="text-xs font-bold uppercase text-slate-400 block mb-1">Email</label>
-            <input type="email" id="editEmail" class="w-full p-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-sm focus:border-blue-500 focus:outline-none" />
+            <input type="email" id="editEmail" class="w-full p-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-sm focus:border-purple-500 focus:outline-none" />
           </div>
         </div>
 
         <div class="grid grid-cols-3 gap-2">
           <div class="col-span-2">
             <label class="text-xs font-bold uppercase text-slate-400 block mb-1">City</label>
-            <input type="text" id="editCity" class="w-full p-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-sm focus:border-blue-500 focus:outline-none" />
+            <input type="text" id="editCity" class="w-full p-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-sm focus:border-purple-500 focus:outline-none" />
           </div>
           <div>
             <label class="text-xs font-bold uppercase text-slate-400 block mb-1">State</label>
-            <input type="text" id="editState" class="w-full p-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-sm uppercase font-mono focus:border-blue-500 focus:outline-none" />
+            <input type="text" id="editState" class="w-full p-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-sm uppercase font-mono focus:border-purple-500 focus:outline-none" />
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3 pt-1">
+        <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="text-xs font-bold uppercase text-slate-400 block mb-1">Joined Date</label>
-            <input type="date" id="editJoinedDate" class="w-full p-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-xs font-mono focus:border-blue-500 focus:outline-none" />
+            <input type="date" id="editJoinedDate" required class="w-full p-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-xs font-mono focus:border-purple-500 focus:outline-none" />
           </div>
           <div>
-            <label class="text-xs font-bold uppercase text-emerald-400 block mb-1">Expires Date</label>
-            <input type="date" id="editExpiresDate" class="w-full p-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-xs font-mono focus:border-blue-500 focus:outline-none" />
+            <label class="text-xs font-bold uppercase text-slate-400 block mb-1">Expires On</label>
+            <input type="date" id="editExpiresDate" required class="w-full p-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-xs font-mono focus:border-purple-500 focus:outline-none" />
           </div>
         </div>
 
-        <div class="bg-slate-950 border border-amber-500/30 p-3 rounded-lg">
-          <label class="text-xs font-bold uppercase text-amber-400 block mb-1">Liability Waiver Status</label>
-          <select id="editWaiverStatus" class="w-full p-2 bg-slate-900 border border-slate-700 rounded-lg text-white text-xs font-bold focus:border-amber-500 focus:outline-none">
-            <option value="unsigned">⚠️ Not Signed Yet (Prompt on Registration)</option>
-            <option value="Online">✅ Signed Online (Digital E-Signature)</option>
-            <option value="Paper Copy on File">📄 Paper Copy on File</option>
+        <div>
+          <label class="text-xs font-bold uppercase text-slate-400 block mb-1">Liability Waiver Status</label>
+          <select id="editWaiverStatus" class="w-full p-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-xs font-bold focus:border-purple-500 focus:outline-none">
+            <option value="unsigned">⚠️ Not Signed</option>
+            <option value="Paper Copy on File">✅ Signed — Paper Copy on File</option>
+            <option value="Digital Waiver">✅ Signed — Digital Waiver</option>
           </select>
         </div>
 
-        <button type="submit" id="saveEditBtn" class="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white font-black text-xs uppercase rounded-lg shadow-lg transition mt-2">
+        <button type="submit" id="saveEditBtn" class="w-full py-3 bg-purple-600 hover:bg-purple-500 text-white font-black text-xs uppercase rounded-lg shadow-lg transition">
           Save Record Changes
         </button>
       </form>
@@ -440,7 +257,9 @@
         <button onclick="closeCardModal()" class="text-slate-400 hover:text-white font-bold">✕</button>
       </div>
 
+      <!-- PRINTABLE / SAVEABLE CARD CONTAINER -->
       <div id="printableCard" class="bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 border-2 border-amber-500/50 rounded-2xl p-6 shadow-2xl relative overflow-hidden">
+        
         <div class="absolute -right-8 -bottom-8 text-8xl opacity-5 pointer-events-none select-none font-black text-amber-400">
           AAFL
         </div>
@@ -458,7 +277,6 @@
           <div id="cardDisplayNumber" class="text-2xl font-mono font-black text-amber-400 tracking-wider">2027-00000</div>
           <div id="cardDisplayName" class="text-lg font-bold text-white pt-1">ANGLER NAME</div>
           <div id="cardDisplayCity" class="text-xs font-mono text-slate-400">KISSIMMEE, FL</div>
-          <div id="cardDisplayWaiver" class="text-[10px] font-mono pt-1 text-cyan-300">WAIVER: VERIFIED</div>
         </div>
 
         <div class="pt-3 border-t border-slate-800/80 grid grid-cols-2 gap-2 text-xs font-mono">
@@ -473,8 +291,9 @@
         </div>
       </div>
 
+      <!-- CONTROLS -->
       <div class="flex gap-2 pt-2">
-        <button onclick="printMembershipCard()" class="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-black text-xs uppercase rounded-lg shadow-lg transition">
+        <button onclick="window.print()" class="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-black text-xs uppercase rounded-lg shadow-lg transition">
           🖨️ Print / Save PDF
         </button>
         <button onclick="closeCardModal()" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs uppercase rounded-lg border border-slate-700">
@@ -491,74 +310,18 @@
     const client = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let allMembers = [];
-    let waiverLogs = [];
-    let unifiedWaiverRecords = [];
     let isCoachMonty = false;
-    let activeTab = 'members';
 
     window.addEventListener('DOMContentLoaded', async () => {
-      await checkAuthPermissions();
+      const { data: { session } } = await client.auth.getSession();
+      if (session && session.user && session.user.email && session.user.email.toLowerCase() === 'coachmonty71@gmail.com') {
+        isCoachMonty = true;
+        document.getElementById('coachMontyBadge').classList.remove('hidden');
+      }
       await loadAllData();
     });
 
-    function switchTab(tab) {
-      activeTab = tab;
-      const membersPanel = document.getElementById('membersTabPanel');
-      const waiversPanel = document.getElementById('waiversTabPanel');
-      const btnMembers = document.getElementById('tabMembersBtn');
-      const btnWaivers = document.getElementById('tabWaiversBtn');
-      const waiverActions = document.getElementById('waiverTabActions');
-
-      if (tab === 'members') {
-        membersPanel.classList.remove('hidden');
-        waiversPanel.classList.add('hidden');
-        waiverActions.classList.add('hidden');
-        btnMembers.className = 'px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition bg-blue-600 text-white shadow-lg flex items-center gap-2';
-        btnWaivers.className = 'px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition bg-slate-900 text-slate-400 border border-slate-800 hover:text-white flex items-center gap-2';
-      } else {
-        membersPanel.classList.add('hidden');
-        waiversPanel.classList.remove('hidden');
-        waiverActions.classList.remove('hidden');
-        btnWaivers.className = 'px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition bg-cyan-600 text-white shadow-lg flex items-center gap-2';
-        btnMembers.className = 'px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition bg-slate-900 text-slate-400 border border-slate-800 hover:text-white flex items-center gap-2';
-      }
-      handleSearch(document.getElementById('memberSearchInput').value);
-    }
-
-    async function checkAuthPermissions() {
-      try {
-        const { data: { session } } = await client.auth.getSession();
-        const roleBadge = document.getElementById('roleBadge');
-        const btnAdd = document.getElementById('btnAddMember');
-
-        if (session && session.user && session.user.email) {
-          const userEmail = session.user.email.toLowerCase();
-          if (userEmail === 'coachmonty71@gmail.com') {
-            isCoachMonty = true;
-            roleBadge.innerText = '★ COACH MONTY (FULL EDIT)';
-            roleBadge.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
-            btnAdd.classList.remove('hidden');
-            return;
-          }
-        }
-
-        isCoachMonty = false;
-        roleBadge.innerText = 'STAFF (READ ONLY)';
-        roleBadge.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded uppercase bg-slate-800 text-slate-400 border border-slate-700';
-        btnAdd.classList.add('hidden');
-      } catch (err) {
-        console.warn('Auth check error:', err);
-      }
-    }
-
     async function loadAllData() {
-      await loadMembers();
-      await loadWaiverLogs();
-      buildUnifiedWaiverRecords();
-      handleSearch(document.getElementById('memberSearchInput').value);
-    }
-
-    async function loadMembers() {
       const { data, error } = await client
         .from('anglers_membership')
         .select('*')
@@ -570,87 +333,18 @@
       }
 
       allMembers = data || [];
-      document.getElementById('tabMemberBadge').innerText = allMembers.length;
-    }
-
-    async function loadWaiverLogs() {
-      try {
-        const { data, error } = await client
-          .from('tournament_waivers')
-          .select('*')
-          .order('signed_at', { ascending: false });
-
-        if (!error && data) {
-          waiverLogs = data;
-        }
-      } catch (err) {
-        console.warn('Could not fetch tournament_waivers:', err);
-        waiverLogs = [];
-      }
-    }
-
-    /**
-     * Combines online signature receipts from tournament_waivers with verified member records
-     * (including Paper Copy on File and Online members) into one searchable, printable log.
-     */
-    function buildUnifiedWaiverRecords() {
-      const records = [];
-      const coveredMemberIds = new Set();
-
-      // 1. Add all electronic signature receipts from tournament_waivers
-      waiverLogs.forEach(w => {
-        const cleanName = (w.angler_name || '').replace(/\s*\(2027-\d+\)/, '').trim();
-        const matchedMember = allMembers.find(m =>
-          (w.angler_name && m.member_number && w.angler_name.includes(m.member_number)) ||
-          (w.phone && m.phone && w.phone.replace(/\D/g, '') === m.phone.replace(/\D/g, '')) ||
-          (cleanName && m.full_name && m.full_name.toLowerCase() === cleanName.toLowerCase())
-        );
-
-        if (matchedMember) {
-          coveredMemberIds.add(matchedMember.id);
-        }
-
-        records.push({
-          uid: 'log_' + w.id,
-          anglerName: matchedMember ? matchedMember.full_name : cleanName,
-          memberNumber: matchedMember ? matchedMember.member_number : (w.boat_number ? `Boat #${w.boat_number}` : 'Guest / Event'),
-          phone: w.phone || (matchedMember ? matchedMember.phone : '-'),
-          method: 'Online',
-          signatureText: w.signature_text || cleanName,
-          signedAt: w.signed_at
-        });
-      });
-
-      // 2. Add members marked as signed (Paper Copy on File or Online) who don't have a separate log row yet
-      allMembers.forEach(m => {
-        if (m.waiver_signed && !coveredMemberIds.has(m.id)) {
-          records.push({
-            uid: 'mem_' + m.id,
-            anglerName: m.full_name,
-            memberNumber: m.member_number,
-            phone: m.phone || '-',
-            method: m.waiver_method || 'Online',
-            signatureText: m.waiver_method === 'Paper Copy on File' ? 'Paper Waiver Verified on File' : m.full_name,
-            signedAt: m.waiver_signed_at || m.joined_date
-          });
-        }
-      });
-
-      records.sort((a, b) => new Date(b.signedAt || 0) - new Date(a.signedAt || 0));
-      unifiedWaiverRecords = records;
-      document.getElementById('tabWaiverBadge').innerText = unifiedWaiverRecords.length;
+      renderTable(allMembers);
     }
 
     function buildSmsLink(m) {
       const rawPhone = m.phone ? m.phone.replace(/[^0-9]/g, '') : '';
-      const waiverLabel = m.waiver_signed ? `SIGNED (${m.waiver_method || 'Verified'})` : 'PENDING SIGNATURE';
+      const displayName = m.full_name || `${m.first_name || ''} ${m.last_name || ''}`.trim();
       const message = encodeURIComponent(
         `🎣 AMERICAN ANGLERS FISHING LEAGUE\n` +
         `OFFICIAL MEMBERSHIP CARD\n\n` +
-        `Member: ${m.full_name}\n` +
+        `Member: ${displayName}\n` +
         `Card #: ${m.member_number}\n` +
         `Status: ACTIVE\n` +
-        `Waiver: ${waiverLabel}\n` +
         `Joined: ${m.joined_date}\n` +
         `Valid Through: ${m.expires_date}\n\n` +
         `Valid for all AAFL Weekend Warrior & Blue Collar Trail events.\n` +
@@ -661,84 +355,49 @@
       return rawPhone ? `sms:${rawPhone}?body=${message}` : `sms:?body=${message}`;
     }
 
-    function renderWaiverCell(m) {
-      if (m.waiver_signed) {
-        const isPaper = m.waiver_method === 'Paper Copy on File';
-        const badgeClass = isPaper
-          ? 'bg-blue-500/20 text-blue-300 border-blue-500/40'
-          : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
-        const icon = isPaper ? '📄' : '✅';
-        const label = m.waiver_method || 'Signed Online';
-        const dateNote = m.waiver_signed_at ? new Date(m.waiver_signed_at).toLocaleDateString() : '';
-
-        return `
-          <div class="space-y-0.5">
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border ${badgeClass}">
-              ${icon} ${label}
-            </span>
-            ${dateNote ? `<div class="text-[9px] text-slate-500">On ${dateNote}</div>` : ''}
-          </div>
-        `;
-      }
-
-      return `
-        <div class="flex flex-wrap items-center gap-1">
-          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
-            ⚠️ Unsigned
-          </span>
-          ${isCoachMonty ? `
-            <button onclick="quickMarkWaiver('${m.id}', 'Online')" class="px-1.5 py-0.5 bg-emerald-600/30 hover:bg-emerald-600 text-emerald-300 hover:text-white rounded text-[9px] font-bold transition" title="Mark Signed Online">
-              +Online
-            </button>
-            <button onclick="quickMarkWaiver('${m.id}', 'Paper Copy on File')" class="px-1.5 py-0.5 bg-blue-600/30 hover:bg-blue-600 text-blue-300 hover:text-white rounded text-[9px] font-bold transition" title="Mark Paper Copy on File">
-              +Paper
-            </button>
-          ` : ''}
-        </div>
-      `;
-    }
-
     function renderTable(list) {
       const tbody = document.getElementById('memberTableBody');
       const today = new Date().toISOString().split('T')[0];
 
       let active = 0;
       let expired = 0;
-      let signedCount = 0;
-
-      allMembers.forEach(m => {
-        if (m.expires_date < today) expired++; else active++;
-        if (m.waiver_signed) signedCount++;
-      });
-
-      document.getElementById('activeCount').innerText = active;
-      document.getElementById('expiredCount').innerText = expired;
-      document.getElementById('waiverSignedCount').innerText = signedCount;
 
       tbody.innerHTML = '';
 
       if (list.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-500">No members found.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-500">No members found. Click "+ Register New Member" above.</td></tr>';
+        document.getElementById('activeCount').innerText = '0';
+        document.getElementById('expiredCount').innerText = '0';
         return;
       }
 
       list.forEach(m => {
         const isExpired = m.expires_date < today;
+        if (isExpired) expired++; else active++;
+
+        const displayName = m.full_name || `${m.first_name || ''} ${m.last_name || ''}`.trim();
+
+        const waiverHtml = m.waiver_signed
+          ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">✅ ${m.waiver_method === 'Paper Copy on File' ? 'Paper Copy' : 'Signed'}</span>`
+          : `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">⚠️ Pending</span>`;
+
+        const editBtnHtml = isCoachMonty
+          ? `<button onclick="openEditMemberModal('${m.id}')" class="px-2 py-1 bg-purple-600/20 border border-purple-500/40 text-purple-300 rounded text-[10px] font-bold hover:bg-purple-600 hover:text-white transition" title="Edit Member">✏️ Edit</button>`
+          : '';
+
         const tr = document.createElement('tr');
         tr.className = isExpired ? 'opacity-65 text-slate-400' : 'text-slate-200';
 
         tr.innerHTML = `
           <td class="py-3 pl-3 font-black text-amber-400">${m.member_number}</td>
-          <td class="py-3 font-bold text-white font-sans">${m.full_name}</td>
+          <td class="py-3 font-bold text-white font-sans">${displayName}</td>
           <td class="py-3 text-slate-400">${m.phone || '-'}</td>
+          <td class="py-3">${waiverHtml}</td>
           <td class="py-3 font-bold ${isExpired ? 'text-red-400' : 'text-emerald-400'}">${m.expires_date}</td>
           <td class="py-3">
             <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isExpired ? 'bg-red-500/20 text-red-400 border border-red-500/30' : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'}">
               ${isExpired ? 'EXPIRED' : 'ACTIVE'}
             </span>
-          </td>
-          <td class="py-3">
-            ${renderWaiverCell(m)}
           </td>
           <td class="py-3 text-right pr-3 flex items-center justify-end gap-1.5">
             <a 
@@ -746,7 +405,7 @@
               class="px-2 py-1 bg-emerald-600/20 border border-emerald-500/40 text-emerald-400 rounded text-[10px] font-bold hover:bg-emerald-600 hover:text-white transition"
               title="Send Card via SMS"
             >
-              💬 SMS
+              💬 SMS Card
             </a>
 
             <button 
@@ -754,164 +413,38 @@
               class="px-2 py-1 bg-blue-600/20 border border-blue-500/40 text-blue-400 rounded text-[10px] font-bold hover:bg-blue-600 hover:text-white transition"
               title="View & Print Card"
             >
-              🪪 Card
+              🪪 View Card
             </button>
 
-            ${isCoachMonty ? `
-              <button 
-                onclick="openEditMemberModal('${m.id}')" 
-                class="px-2 py-1 bg-amber-600/20 border border-amber-500/40 text-amber-300 rounded text-[10px] font-bold hover:bg-amber-600 hover:text-white transition"
-                title="Edit Member & Waiver Status"
-              >
-                ✏️ Edit
-              </button>
-
-              <button 
-                onclick="renewMember('${m.id}')" 
-                class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-[10px] font-bold"
-                title="Add 1 Year"
-              >
-                ↻ +1 Yr
-              </button>
-
-              <button 
-                onclick="deleteMember('${m.id}', '${m.full_name.replace(/'/g, "\\'")}')" 
-                class="px-2 py-1 bg-red-950/60 border border-red-700/60 text-red-300 hover:bg-red-800 hover:text-white rounded text-[10px] font-bold transition"
-                title="Delete Member"
-              >
-                🗑️
-              </button>
-            ` : `
-              <span class="text-[10px] font-mono text-slate-500 px-1 italic">Read-Only</span>
-            `}
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    function renderWaiverLogTable(list) {
-      const tbody = document.getElementById('waiverTableBody');
-      document.getElementById('reportTotalCount').innerText = list.length;
-      document.getElementById('reportPrintDate').innerText = new Date().toLocaleString();
-      tbody.innerHTML = '';
-
-      if (list.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-500">No signed waiver records found.</td></tr>';
-        return;
-      }
-
-      list.forEach(item => {
-        const isPaper = item.method === 'Paper Copy on File';
-        const badgeStyle = isPaper
-          ? 'bg-blue-500/20 text-blue-300 border-blue-500/40'
-          : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
-        const formattedDate = item.signedAt ? new Date(item.signedAt).toLocaleString() : 'Verified';
-
-        const tr = document.createElement('tr');
-        tr.className = 'text-slate-200';
-        tr.innerHTML = `
-          <td class="py-3 pl-3 font-bold text-white font-sans">${item.anglerName}</td>
-          <td class="py-3 font-bold text-amber-400">${item.memberNumber}</td>
-          <td class="py-3 text-slate-400">${item.phone || '-'}</td>
-          <td class="py-3">
-            <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${badgeStyle}">
-              ${isPaper ? '📄 Paper Copy on File' : '✅ Signed Online'}
-            </span>
-          </td>
-          <td class="py-3 font-serif italic text-emerald-300 text-sm">${item.signatureText}</td>
-          <td class="py-3 text-slate-400">${formattedDate}</td>
-          <td class="py-3 text-right pr-3 no-print">
             <button 
-              onclick="openSingleWaiverModal('${item.uid}')" 
-              class="px-2.5 py-1 bg-cyan-600/20 border border-cyan-500/40 text-cyan-300 rounded text-[10px] font-bold hover:bg-cyan-600 hover:text-white transition"
+              onclick="renewMember('${m.id}')" 
+              class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-[10px] font-bold"
+              title="Add 1 Year"
             >
-              🖨️ Receipt
+              ↻ +1 Yr
             </button>
+
+            ${editBtnHtml}
           </td>
         `;
         tbody.appendChild(tr);
       });
-    }
 
-    function openSingleWaiverModal(uid) {
-      const rec = unifiedWaiverRecords.find(r => r.uid === uid);
-      if (!rec) return;
-
-      document.getElementById('swName').innerText = rec.anglerName;
-      document.getElementById('swMemberId').innerText = rec.memberNumber;
-      document.getElementById('swPhone').innerText = rec.phone || 'N/A';
-      document.getElementById('swMethod').innerText = rec.method;
-      document.getElementById('swSignature').innerText = rec.signatureText;
-      document.getElementById('swTimestamp').innerText = rec.signedAt ? new Date(rec.signedAt).toLocaleString() : 'Verified on File';
-
-      document.getElementById('singleWaiverModal').classList.remove('hidden');
-    }
-
-    function closeSingleWaiverModal() {
-      document.getElementById('singleWaiverModal').classList.add('hidden');
-    }
-
-    function printMembershipCard() {
-      document.body.classList.remove('print-waiver-report', 'print-single-waiver');
-      document.body.classList.add('print-card');
-      window.print();
-    }
-
-    function printFullWaiverReport() {
-      document.getElementById('reportPrintDate').innerText = new Date().toLocaleString();
-      document.body.classList.remove('print-card', 'print-single-waiver');
-      document.body.classList.add('print-waiver-report');
-      window.print();
-    }
-
-    function printSingleWaiverReceipt() {
-      document.body.classList.remove('print-card', 'print-waiver-report');
-      document.body.classList.add('print-single-waiver');
-      window.print();
-    }
-
-    async function quickMarkWaiver(memberId, method) {
-      if (!isCoachMonty) {
-        alert('Access Denied: Only Coach Monty can update member waiver records.');
-        return;
-      }
-
-      const { error } = await client
-        .from('anglers_membership')
-        .update({
-          waiver_signed: true,
-          waiver_method: method,
-          waiver_signed_at: new Date().toISOString()
-        })
-        .eq('id', memberId);
-
-      if (error) {
-        alert('Error updating waiver: ' + error.message);
-        return;
-      }
-
-      await loadAllData();
+      document.getElementById('activeCount').innerText = active;
+      document.getElementById('expiredCount').innerText = expired;
     }
 
     function viewDigitalCard(memberId) {
       const m = allMembers.find(item => item.id === memberId);
       if (!m) return;
 
+      const displayName = m.full_name || `${m.first_name || ''} ${m.last_name || ''}`.trim();
+
       document.getElementById('cardDisplayNumber').innerText = m.member_number;
-      document.getElementById('cardDisplayName').innerText = m.full_name.toUpperCase();
+      document.getElementById('cardDisplayName').innerText = displayName.toUpperCase();
       document.getElementById('cardDisplayCity').innerText = `${m.city || 'Florida'}, ${m.state || 'FL'}`;
       document.getElementById('cardDisplayJoined').innerText = m.joined_date;
       document.getElementById('cardDisplayExpires').innerText = m.expires_date;
-
-      const waiverElem = document.getElementById('cardDisplayWaiver');
-      if (m.waiver_signed) {
-        waiverElem.innerText = `WAIVER: ✅ SIGNED (${(m.waiver_method || 'Online').toUpperCase()})`;
-        waiverElem.className = 'text-[10px] font-mono pt-1 text-emerald-400 font-bold';
-      } else {
-        waiverElem.innerText = 'WAIVER: ⚠️ SIGNATURE REQUIRED AT CHECK-IN';
-        waiverElem.className = 'text-[10px] font-mono pt-1 text-amber-400 font-bold';
-      }
 
       const today = new Date().toISOString().split('T')[0];
       const isExpired = m.expires_date < today;
@@ -928,70 +461,113 @@
       document.getElementById('cardModal').classList.add('hidden');
     }
 
-    function handleSearch(q) {
-      q = (q || '').trim().toLowerCase();
-
+    function filterMembers(q) {
+      q = q.trim().toLowerCase();
       if (!q) {
         renderTable(allMembers);
-        renderWaiverLogTable(unifiedWaiverRecords);
         return;
       }
-
-      const filteredMembers = allMembers.filter(m => 
+      const filtered = allMembers.filter(m => 
         (m.full_name && m.full_name.toLowerCase().includes(q)) ||
+        (m.first_name && m.first_name.toLowerCase().includes(q)) ||
+        (m.last_name && m.last_name.toLowerCase().includes(q)) ||
         (m.member_number && m.member_number.toLowerCase().includes(q)) ||
         (m.phone && m.phone.includes(q))
       );
-
-      const filteredWaivers = unifiedWaiverRecords.filter(w =>
-        (w.anglerName && w.anglerName.toLowerCase().includes(q)) ||
-        (w.memberNumber && w.memberNumber.toLowerCase().includes(q)) ||
-        (w.phone && w.phone.includes(q)) ||
-        (w.signatureText && w.signatureText.toLowerCase().includes(q))
-      );
-
-      renderTable(filteredMembers);
-      renderWaiverLogTable(filteredWaivers);
+      renderTable(filtered);
     }
 
     function openNewMemberModal() {
-      if (!isCoachMonty) {
-        alert('Permission Denied: Only Coach Monty has authorization to issue new member cards.');
-        return;
-      }
       document.getElementById('newMemberModal').classList.remove('hidden');
     }
     function closeNewMemberModal() {
       document.getElementById('newMemberModal').classList.add('hidden');
     }
 
-    function openEditMemberModal(id) {
-      if (!isCoachMonty) {
-        alert('Permission Denied: Only Coach Monty has authorization to edit member records.');
+    async function submitNewMember(e) {
+      e.preventDefault();
+      const first = document.getElementById('mFirstName').value.trim();
+      const last = document.getElementById('mLastName').value.trim();
+      const phone = document.getElementById('mPhone').value.trim();
+      const email = document.getElementById('mEmail').value.trim();
+      const city = document.getElementById('mCity').value.trim();
+      const state = document.getElementById('mState').value.trim();
+      const waiverChoice = document.getElementById('mWaiverStatus').value;
+
+      const isSigned = waiverChoice !== 'unsigned';
+      const waiverMethod = isSigned ? waiverChoice : null;
+      const waiverSignedAt = isSigned ? new Date().toISOString() : null;
+
+      const btn = document.getElementById('saveMemberBtn');
+      btn.disabled = true;
+      btn.innerText = 'Creating 1-Year Membership...';
+
+      const { data, error } = await client
+        .from('anglers_membership')
+        .insert([{
+          first_name: first,
+          last_name: last,
+          phone: phone || null,
+          email: email || null,
+          city: city || null,
+          state: state || 'FL',
+          waiver_signed: isSigned,
+          waiver_method: waiverMethod,
+          waiver_signed_at: waiverSignedAt
+        }])
+        .select()
+        .single();
+
+      btn.disabled = false;
+      btn.innerText = 'Confirm Membership & Issue Card';
+
+      if (error) {
+        alert('Error: ' + error.message);
         return;
       }
-      const m = allMembers.find(item => item.id === id);
+
+      const displayName = data.full_name || `${first} ${last}`.trim();
+      alert(`Success! ${displayName} registered with Card #${data.member_number}, expires ${data.expires_date}.`);
+      closeNewMemberModal();
+      document.getElementById('newMemberForm').reset();
+      await loadAllData();
+      viewDigitalCard(data.id);
+    }
+
+    function openEditMemberModal(memberId) {
+      if (!isCoachMonty) {
+        alert('Access Denied: Only Coach Monty can edit member records.');
+        return;
+      }
+      const m = allMembers.find(item => item.id === memberId);
       if (!m) return;
 
       document.getElementById('editRecordId').value = m.id;
-      document.getElementById('editMemberIdHeader').innerText = `ID: ${m.member_number}`;
-      document.getElementById('editFullName').value = m.full_name || '';
+      document.getElementById('editCardNumLabel').innerText = `Card #${m.member_number}`;
+
+      // Populate first_name and last_name (fallback to splitting full_name if needed)
+      if (m.first_name || m.last_name) {
+        document.getElementById('editFirstName').value = m.first_name || '';
+        document.getElementById('editLastName').value = m.last_name || '';
+      } else {
+        const parts = (m.full_name || '').trim().split(/\s+/);
+        document.getElementById('editFirstName').value = parts[0] || '';
+        document.getElementById('editLastName').value = parts.slice(1).join(' ') || '';
+      }
+
       document.getElementById('editPhone').value = m.phone || '';
       document.getElementById('editEmail').value = m.email || '';
       document.getElementById('editCity').value = m.city || '';
       document.getElementById('editState').value = m.state || 'FL';
       document.getElementById('editJoinedDate').value = m.joined_date || '';
       document.getElementById('editExpiresDate').value = m.expires_date || '';
-
-      const waiverSelect = document.getElementById('editWaiverStatus');
-      if (m.waiver_signed) {
-        waiverSelect.value = m.waiver_method || 'Online';
-      } else {
-        waiverSelect.value = 'unsigned';
-      }
+      document.getElementById('editWaiverStatus').value = m.waiver_signed
+        ? (m.waiver_method || 'Digital Waiver')
+        : 'unsigned';
 
       document.getElementById('editMemberModal').classList.remove('hidden');
     }
+
     function closeEditMemberModal() {
       document.getElementById('editMemberModal').classList.add('hidden');
     }
@@ -1004,7 +580,8 @@
       }
 
       const id = document.getElementById('editRecordId').value;
-      const fullName = document.getElementById('editFullName').value.trim();
+      const firstName = document.getElementById('editFirstName').value.trim();
+      const lastName = document.getElementById('editLastName').value.trim();
       const phone = document.getElementById('editPhone').value.trim();
       const email = document.getElementById('editEmail').value.trim();
       const city = document.getElementById('editCity').value.trim();
@@ -1024,10 +601,12 @@
       btn.disabled = true;
       btn.innerText = 'Saving Record...';
 
+      // Update first_name and last_name only (full_name is auto-generated by PostgreSQL)
       const { error } = await client
         .from('anglers_membership')
         .update({
-          full_name: fullName,
+          first_name: firstName,
+          last_name: lastName,
           phone: phone || null,
           email: email || null,
           city: city || null,
@@ -1053,65 +632,7 @@
       await loadAllData();
     }
 
-    async function submitNewMember(e) {
-      e.preventDefault();
-      if (!isCoachMonty) {
-        alert('Access Denied: Only Coach Monty can register new members.');
-        return;
-      }
-
-      const first = document.getElementById('mFirstName').value.trim();
-      const last = document.getElementById('mLastName').value.trim();
-      const phone = document.getElementById('mPhone').value.trim();
-      const email = document.getElementById('mEmail').value.trim();
-      const city = document.getElementById('mCity').value.trim();
-      const state = document.getElementById('mState').value.trim();
-      const waiverChoice = document.getElementById('mWaiverStatus').value;
-
-      const isSigned = waiverChoice !== 'unsigned';
-      const btn = document.getElementById('saveMemberBtn');
-
-      btn.disabled = true;
-      btn.innerText = 'Creating 1-Year Membership...';
-
-      const { data, error } = await client
-        .from('anglers_membership')
-        .insert([{
-          first_name: first,
-          last_name: last,
-          phone: phone || null,
-          email: email || null,
-          city: city || null,
-          state: state || 'FL',
-          waiver_signed: isSigned,
-          waiver_method: isSigned ? waiverChoice : null,
-          waiver_signed_at: isSigned ? new Date().toISOString() : null
-        }])
-        .select()
-        .single();
-
-      btn.disabled = false;
-      btn.innerText = 'Confirm Membership & Issue Card';
-
-      if (error) {
-        alert('Error: ' + error.message);
-        return;
-      }
-
-      alert(`Success! ${data.full_name} registered with Card #${data.member_number}, expires ${data.expires_date}.`);
-      closeNewMemberModal();
-      document.getElementById('newMemberForm').reset();
-      await loadAllData();
-      
-      viewDigitalCard(data.id);
-    }
-
     async function renewMember(id) {
-      if (!isCoachMonty) {
-        alert('Access Denied: Only Coach Monty can renew memberships.');
-        return;
-      }
-
       if (!confirm('Add +1 calendar year to this membership?')) return;
       const { data: current } = await client.from('anglers_membership').select('expires_date').eq('id', id).single();
       
@@ -1122,28 +643,8 @@
       baseDate.setFullYear(baseDate.getFullYear() + 1);
       const newExp = baseDate.toISOString().split('T')[0];
 
-      const { error } = await client.from('anglers_membership').update({ expires_date: newExp }).eq('id', id);
-      if (error) {
-        alert('Renewal error: ' + error.message);
-        return;
-      }
-      loadAllData();
-    }
-
-    async function deleteMember(id, name) {
-      if (!isCoachMonty) {
-        alert('Access Denied: Only Coach Monty can delete member records.');
-        return;
-      }
-
-      if (!confirm(`Are you sure you want to permanently delete member "${name}"?`)) return;
-
-      const { error } = await client.from('anglers_membership').delete().eq('id', id);
-      if (error) {
-        alert('Delete failed: ' + error.message);
-        return;
-      }
-      loadAllData();
+      await client.from('anglers_membership').update({ expires_date: newExp }).eq('id', id);
+      await loadAllData();
     }
   </script>
 </body>
