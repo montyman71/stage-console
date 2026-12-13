@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>AAFL Event Audit & Official Points Finalization</title>
+  <title>AAFL Event Audit & Official Finalization</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -10,6 +10,29 @@
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans p-4 md:p-6">
 
   <div class="max-w-7xl mx-auto space-y-6">
+
+    <!-- PERMANENT AAFL LOCK BANNER (SHOWN ONCE FINALIZED BY AAFL HENRY MONTGOMERY) -->
+    <div id="aaflPermanentLockBanner" class="hidden bg-gradient-to-r from-emerald-950 via-slate-900 to-emerald-950 border-2 border-emerald-500 p-4 rounded-xl shadow-2xl flex flex-wrap justify-between items-center gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-emerald-500/20 border border-emerald-400 flex items-center justify-center text-2xl shrink-0">
+          🔒
+        </div>
+        <div>
+          <div class="text-xs font-black uppercase tracking-widest text-emerald-400">
+            OFFICIAL AAFL CERTIFIED & LOCKED RECORD
+          </div>
+          <div id="aaflLockText" class="text-base md:text-lg font-black text-white uppercase">
+            FINALIZED BY AAFL (HENRY MONTGOMERY) — CANNOT BE CHANGED OR EDITED
+          </div>
+          <div id="aaflLockSubtext" class="text-[11px] font-mono text-emerald-300/90">
+            Event funds settled & verified • Season points permanently posted
+          </div>
+        </div>
+      </div>
+      <span class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-mono font-black text-xs uppercase tracking-wider">
+        READ-ONLY ARCHIVE
+      </span>
+    </div>
 
     <!-- TOP BAR -->
     <div class="flex flex-wrap justify-between items-center bg-slate-900 border border-slate-800 p-5 rounded-xl shadow-xl gap-4">
@@ -24,13 +47,24 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <!-- STEP 1 BUTTON: TOURNAMENT DIRECTOR FINALIZES -->
         <button 
-          id="btnFinalizeEvent" 
-          onclick="finalizeTournamentAndPoints()" 
-          class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-wider rounded-lg shadow-lg transition flex items-center gap-1.5"
+          id="btnDirectorFinalize" 
+          onclick="directorFinalizeTournament()" 
+          class="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-black text-xs uppercase tracking-wider rounded-lg shadow-lg transition flex items-center gap-1.5"
         >
-          <span>🔒 Finalize Event & Award Points</span>
+          <span>1️⃣ Director Finalize & Post Points</span>
         </button>
+
+        <!-- STEP 2 BUTTON: AAFL (HENRY MONTGOMERY) CONFIRMS PAYMENT & PERMANENTLY LOCKS -->
+        <button 
+          id="btnAaflLock" 
+          onclick="aaflConfirmPaymentAndLock()" 
+          class="hidden px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-wider rounded-lg shadow-lg transition flex items-center gap-1.5"
+        >
+          <span>2️⃣ Confirm Paid & Lock (Henry Montgomery)</span>
+        </button>
+
         <button onclick="window.print()" class="px-3.5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-lg border border-slate-700">
           🖨️ Print Audit
         </button>
@@ -43,8 +77,8 @@
       </div>
     </div>
 
-    <!-- FINANCIAL & POINTS SUMMARY HUD -->
-    <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+    <!-- FINANCIAL & AAFL REMITTANCE HUD -->
+    <div class="grid grid-cols-2 md:grid-cols-6 gap-4">
       <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
         <span class="text-[10px] font-bold uppercase text-slate-400">Paying Entries</span>
         <div id="hudEntries" class="text-2xl font-mono font-black text-white mt-1">0</div>
@@ -54,7 +88,7 @@
         <div id="hudGross" class="text-2xl font-mono font-black text-white mt-1">$0.00</div>
       </div>
       <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
-        <span class="text-[10px] font-bold uppercase text-emerald-400">Net Payout Purse</span>
+        <span class="text-[10px] font-bold uppercase text-emerald-400">Angler Net Payout</span>
         <div id="hudNetPurse" class="text-2xl font-mono font-black text-emerald-400 mt-1">$0.00</div>
       </div>
       <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
@@ -62,7 +96,11 @@
         <div id="hudBigBassPot" class="text-2xl font-mono font-black text-amber-400 mt-1">$0.00</div>
       </div>
       <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
-        <span class="text-[10px] font-bold uppercase text-cyan-400">Points Scale Applied</span>
+        <span class="text-[10px] font-bold uppercase text-rose-400">AAFL Remittance Due</span>
+        <div id="hudAaflDue" class="text-2xl font-mono font-black text-rose-400 mt-1">$0.00</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
+        <span class="text-[10px] font-bold uppercase text-cyan-400">Points Scale</span>
         <div id="hudPointsRule" class="text-sm font-mono font-black text-cyan-300 mt-2">--</div>
       </div>
     </div>
@@ -105,6 +143,8 @@
     const client = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let currentTournament = null;
+    let currentUser = null;
+    let isHenryMontgomery = false;
     let participants = [];
     let stageWeights = [];
     let computedRows = [];
@@ -128,25 +168,15 @@
       );
     }
 
-    /**
-     * Trail-Specific Point Scale Calculator:
-     * - Blue Collar Trail (BCT): 100 pts for 1st, -2 pts per place (20 pt floor if fish weighed; 10 pts participation if 0.00 lbs)
-     * - Weekend Warrior Series: 200 pts for 1st, -2 pts per place (50 pt floor if fish weighed; 25 pts participation if 0.00 lbs)
-     */
     function computeEventPoints(rankIndex, netWeight, tourn) {
       const hasFish = parseFloat(netWeight) > 0;
-
       if (isWeekendWarriorTrail(tourn)) {
-        if (!hasFish) return 25;
-        return Math.max(50, 200 - (rankIndex * 2));
+        return hasFish ? Math.max(50, 200 - (rankIndex * 2)) : 25;
       }
-
-      // Default / Blue Collar Trail (100-Point Scale)
-      if (!hasFish) return 10;
-      return Math.max(20, 100 - (rankIndex * 2));
+      return hasFish ? Math.max(20, 100 - (rankIndex * 2)) : 10;
     }
 
-    // BCT Unified 1-in-6 Payout Engine
+    // BCT Unified 1-in-6 Payout Engine ($65/angler net purse, $80 floor)
     function computeBctPayouts(totalEntries) {
       if (totalEntries <= 0) return [];
       const netPurse = totalEntries * 65.00;
@@ -176,42 +206,45 @@
       return [targetFirst, ...lowerPlaces];
     }
 
-    // Weekend Warrior Top 20% Payout Engine
-    function computeWeekendWarriorPayouts(totalBoats) {
-      if (totalBoats <= 0) return [];
-      const minPayout = totalBoats > 75 ? 450.0 : 350.0;
-      const netPurse = totalBoats * 350.0 * 0.80;
-      const placesPaid = Math.max(1, Math.round(totalBoats * 0.20));
-      if (placesPaid === 1) return [netPurse];
-      if (placesPaid === 2) return [netPurse - minPayout, minPayout];
-      const lastPlace = minPayout;
-      const nMid = placesPaid - 2;
-      let targetFirst = totalBoats * 100.0;
-      const remForMid = netPurse - targetFirst - lastPlace;
-      if (nMid > 0) {
-        let decayWeights = [];
-        for (let i = 0; i < nMid; i++) decayWeights.push(Math.pow(nMid - i, 1.45));
-        const sumW = decayWeights.reduce((a, b) => a + b, 0);
-        if (minPayout + (remForMid - nMid * minPayout) * (decayWeights[0] / sumW) >= targetFirst) {
-          targetFirst = (netPurse - lastPlace) * 0.55;
-        }
-      }
-      const maxFirst = netPurse - (placesPaid - 1) * minPayout;
-      const firstPlace = Math.round(Math.min(maxFirst, targetFirst) / 25.0) * 25.0;
-      const remPurse = netPurse - firstPlace - lastPlace;
-      const surplus = remPurse - (nMid * minPayout);
-      let decayWeights = [];
-      for (let i = 0; i < nMid; i++) decayWeights.push(Math.pow(nMid - i, 1.45));
-      const weightSum = decayWeights.reduce((a, b) => a + b, 0);
-      let midPayouts = decayWeights.map(w => Math.round((minPayout + (surplus * (w / weightSum))) / 25.0) * 25.0);
-      midPayouts[0] += (netPurse - (firstPlace + lastPlace + midPayouts.reduce((a, b) => a + b, 0)));
-      return [firstPlace, ...midPayouts, lastPlace];
-    }
-
+    // Weekend Warrior Set Big Bass ($500 up to 50 boats, $1,000 at 51+ boats)
     function getWeekendWarriorBigBass(boats) {
       if (boats <= 0) return 0;
-      const tier = Math.min(4, Math.floor((boats - 1) / 25) + 1);
-      return Math.min(1000, tier * 250);
+      return boats <= 50 ? 500.0 : 1000.0;
+    }
+
+    // Weekend Warrior Top 20% Payout Engine ($275/boat purse, no minimum check floor)
+    function computeWeekendWarriorPayouts(totalBoats) {
+      if (totalBoats <= 0) return [];
+
+      const netPurse = totalBoats * 275.0;
+      const placesPaid = Math.max(1, Math.round(totalBoats * 0.20));
+
+      if (placesPaid === 1) return [netPurse];
+      if (placesPaid === 2) {
+        const second = Math.round((netPurse * 0.35) / 25.0) * 25.0;
+        return [netPurse - second, second];
+      }
+
+      const p1 = Math.max(0.32, 0.50 - (placesPaid - 2) * 0.015);
+      const firstPlace = Math.round((netPurse * p1) / 25.0) * 25.0;
+      const remPurse = netPurse - firstPlace;
+      const remPlaces = placesPaid - 1;
+
+      let weights = [];
+      for (let i = 0; i < remPlaces; i++) {
+        weights.push(Math.pow(remPlaces - i, 1.45));
+      }
+      const weightSum = weights.reduce((a, b) => a + b, 0);
+
+      let lowerPlaces = weights.map(w => {
+        const val = remPurse * (w / weightSum);
+        return Math.round(val / 25.0) * 25.0;
+      });
+
+      const currentSum = firstPlace + lowerPlaces.reduce((a, b) => a + b, 0);
+      lowerPlaces[0] += (netPurse - currentSum);
+
+      return [firstPlace, ...lowerPlaces];
     }
 
     function extractMemberNumber(displayName) {
@@ -229,6 +262,13 @@
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
+      const { data: { session } } = await client.auth.getSession();
+      if (session && session.user) {
+        currentUser = session.user;
+        if (currentUser.email && currentUser.email.toLowerCase() === 'coachmonty71@gmail.com') {
+          isHenryMontgomery = true;
+        }
+      }
       await loadAuditData();
     });
 
@@ -254,10 +294,7 @@
       document.getElementById('auditMeta').innerText = `Venue: ${currentTournament.lake_name || 'TBD'} • Date: ${currentTournament.event_date || 'TBD'}`;
 
       const isBCT = isBctTrail(currentTournament);
-      const isWW = isWeekendWarriorTrail(currentTournament);
-
-      const trailBadge = document.getElementById('auditTrailBadge');
-      trailBadge.innerText = currentTournament.trail_series || 'AAFL TRAIL';
+      document.getElementById('auditTrailBadge').innerText = currentTournament.trail_series || 'AAFL TRAIL';
 
       const divBadge = document.getElementById('auditDivisionBadge');
       if (isBCT && currentTournament.division) {
@@ -267,12 +304,7 @@
         divBadge.classList.add('hidden');
       }
 
-      const finBadge = document.getElementById('finalizedStatusBadge');
-      if (currentTournament.is_finalized) {
-        finBadge.innerText = '✅ FINALIZED & POINTS POSTED';
-        finBadge.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-        document.getElementById('btnFinalizeEvent').innerText = '🔄 Re-Sync Final Points';
-      }
+      applyFinalizationStateUI();
 
       const { data: pData } = await client
         .from('tournament_participants')
@@ -289,6 +321,44 @@
       buildAuditRows();
     }
 
+    function applyFinalizationStateUI() {
+      const banner = document.getElementById('aaflPermanentLockBanner');
+      const statusBadge = document.getElementById('finalizedStatusBadge');
+      const btnDir = document.getElementById('btnDirectorFinalize');
+      const btnAafl = document.getElementById('btnAaflLock');
+
+      if (currentTournament.aafl_locked) {
+        banner.classList.remove('hidden');
+        const lockedDate = currentTournament.aafl_locked_at
+          ? new Date(currentTournament.aafl_locked_at).toLocaleString()
+          : 'Verified';
+        document.getElementById('aaflLockText').innerText =
+          `FINALIZED BY AAFL (HENRY MONTGOMERY) — CANNOT BE CHANGED OR EDITED`;
+        document.getElementById('aaflLockSubtext').innerText =
+          `AAFL Remittance Confirmed Paid & Event Permanently Locked on ${lockedDate}`;
+
+        statusBadge.innerText = '🔒 FINALIZED BY AAFL (HENRY MONTGOMERY) — LOCKED';
+        statusBadge.className = 'text-[10px] font-mono font-bold px-2.5 py-0.5 rounded uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400';
+
+        btnDir.classList.add('hidden');
+        btnAafl.classList.add('hidden');
+      } else if (currentTournament.is_finalized) {
+        banner.classList.add('hidden');
+        statusBadge.innerText = '⏳ DIRECTOR FINALIZED • AWAITING AAFL PAYMENT & LOCK';
+        statusBadge.className = 'text-[10px] font-mono font-bold px-2.5 py-0.5 rounded uppercase bg-blue-500/20 text-blue-300 border border-blue-500/40';
+
+        btnDir.innerText = '🔄 Re-Sync Director Finalization';
+        btnAafl.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+        statusBadge.innerText = 'OPEN FOR AUDIT';
+        statusBadge.className = 'text-[10px] font-mono font-bold px-2.5 py-0.5 rounded uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40';
+
+        btnDir.classList.remove('hidden');
+        btnAafl.classList.add('hidden');
+      }
+    }
+
     function buildAuditRows() {
       const isBCT = isBctTrail(currentTournament);
       const isWW = isWeekendWarriorTrail(currentTournament);
@@ -298,19 +368,22 @@
       let grossPurse = 0;
       let netPurse = 0;
       let bbPot = 0;
+      let aaflDue = 0;
 
       if (isBCT) {
         dollarPayouts = computeBctPayouts(payingCount);
         netPurse = payingCount * 65.00;
         bbPot = payingCount * 20.00;
+        aaflDue = payingCount * 15.00;
         grossPurse = (payingCount * 80.00) + bbPot;
         document.getElementById('hudPointsRule').innerText = 'BCT 100-Pt Scale';
         document.getElementById('pointsRoutingNote').innerText = `Division: ${currentTournament.division || 'General'} (Tracked separately per division + summed into BCT Yearly Total)`;
       } else if (isWW) {
         dollarPayouts = computeWeekendWarriorPayouts(payingCount);
-        netPurse = payingCount * 350.00 * 0.80;
+        netPurse = payingCount * 275.00;
         bbPot = getWeekendWarriorBigBass(payingCount);
-        grossPurse = (payingCount * 350.00) + bbPot;
+        grossPurse = payingCount * 350.00;
+        aaflDue = Math.max(0, grossPurse - netPurse - bbPot);
         document.getElementById('hudPointsRule').innerText = 'WW 200-Pt Scale';
         document.getElementById('pointsRoutingNote').innerText = 'Weekend Warrior Series Points (Isolated completely from Blue Collar Trail)';
       } else {
@@ -318,6 +391,7 @@
         const cut = (parseFloat(currentTournament.house_retention_pct) || 10.00) / 100;
         grossPurse = payingCount * fee;
         netPurse = grossPurse * (1 - cut);
+        aaflDue = grossPurse * cut;
         document.getElementById('hudPointsRule').innerText = '100-Pt Scale';
         document.getElementById('pointsRoutingNote').innerText = 'Open Event Standings';
       }
@@ -326,9 +400,9 @@
       document.getElementById('hudGross').innerText = `$${grossPurse.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
       document.getElementById('hudNetPurse').innerText = `$${netPurse.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
       document.getElementById('hudBigBassPot').innerText = `$${bbPot.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+      document.getElementById('hudAaflDue').innerText = `$${Math.max(0, aaflDue).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
       document.getElementById('placesPaidTag').innerText = `${dollarPayouts.length} Places Paid`;
 
-      // Combine all registered participants with their locked weights (0.00 lbs if no fish weighed)
       const merged = participants.map(p => {
         const w = stageWeights.find(item => item.participant_id === p.id);
         const netWt = w ? parseFloat(w.net_weight || w.net_weight_lbs || 0) : 0;
@@ -345,7 +419,6 @@
         };
       });
 
-      // Sort by net_weight descending, tie-break by big_bass_weight descending
       merged.sort((a, b) => {
         if (b.net_weight !== a.net_weight) return b.net_weight - a.net_weight;
         return b.big_bass_weight - a.big_bass_weight;
@@ -387,9 +460,17 @@
       });
     }
 
-    async function finalizeTournamentAndPoints() {
+    /**
+     * STAGE 1: Tournament Director Finalizes Event & Posts Season Points
+     */
+    async function directorFinalizeTournament() {
       if (!currentTournament || computedRows.length === 0) {
         alert('No entries available to finalize.');
+        return;
+      }
+
+      if (currentTournament.aafl_locked) {
+        alert('This event has already been finalized by AAFL (Henry Montgomery) and cannot be changed or edited.');
         return;
       }
 
@@ -406,24 +487,26 @@
         ? parseInt(currentTournament.event_date.substring(0, 4), 10)
         : new Date().getFullYear();
 
-      const confirmMsg = isBCT
-        ? `Finalize "${currentTournament.title}" and award BCT points?\n\n• Division: ${divisionName}\n• Also adds to each angler's ${seasonYear} BCT Yearly Overall Total across divisions.`
-        : `Finalize "${currentTournament.title}" and award Weekend Warrior Series points?\n\n• Stored strictly under Weekend Warrior (${seasonYear}) — completely separate from BCT.`;
+      // Deduplicate by participant_id so no batch ever sends duplicate keys
+      const uniqueMap = new Map();
+      computedRows.forEach(r => {
+        if (!uniqueMap.has(r.participant_id)) {
+          uniqueMap.set(r.participant_id, r);
+        }
+      });
 
-      if (!confirm(confirmMsg)) return;
+      const deduplicatedRows = Array.from(uniqueMap.values());
 
-      const btn = document.getElementById('btnFinalizeEvent');
+      if (!confirm(`STEP 1: Tournament Director Finalization\n\nFinalize "${currentTournament.title}" and post ${deduplicatedRows.length} official point records to ${trailName}?\n\n(Note: Once event funds are paid to AAFL, Henry Montgomery will permanently lock this event.)`)) {
+        return;
+      }
+
+      const btn = document.getElementById('btnDirectorFinalize');
       btn.disabled = true;
       btn.innerText = 'Posting Official Points...';
 
       try {
-        // Clear previous points for this tournament if re-finalizing
-        await client
-          .from('tournament_points')
-          .delete()
-          .eq('tournament_id', currentTournament.id);
-
-        const pointsPayload = computedRows.map(r => ({
+        const pointsPayload = deduplicatedRows.map(r => ({
           tournament_id: currentTournament.id,
           participant_id: r.participant_id,
           season_year: seasonYear,
@@ -443,35 +526,107 @@
 
         const { error: ptsError } = await client
           .from('tournament_points')
-          .insert(pointsPayload);
+          .upsert(pointsPayload, { onConflict: 'tournament_id,participant_id' });
 
         if (ptsError) {
           btn.disabled = false;
-          btn.innerText = '🔒 Finalize Event & Award Points';
+          btn.innerText = '1️⃣ Director Finalize & Post Points';
           alert('Error saving points: ' + ptsError.message);
           return;
         }
 
-        // Mark tournament as finalized
-        await client
+        const directorLabel = currentUser && currentUser.email ? currentUser.email : 'Tournament Director';
+        const nowIso = new Date().toISOString();
+
+        const { error: updateErr } = await client
           .from('tournaments')
           .update({
             is_finalized: true,
-            finalized_at: new Date().toISOString()
+            finalized_at: nowIso,
+            finalized_by_director: directorLabel
           })
           .eq('id', currentTournament.id);
 
         btn.disabled = false;
-        btn.innerText = '✅ Finalized & Points Posted';
-        document.getElementById('finalizedStatusBadge').innerText = '✅ FINALIZED & POINTS POSTED';
-        document.getElementById('finalizedStatusBadge').className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        if (updateErr) {
+          alert('Error updating tournament status: ' + updateErr.message);
+          return;
+        }
 
-        alert(`Event finalized! ${pointsPayload.length} official point records have been posted to ${trailName}${divisionName ? ` (${divisionName} Division + BCT Yearly Total)` : ''}.`);
+        currentTournament.is_finalized = true;
+        currentTournament.finalized_at = nowIso;
+        applyFinalizationStateUI();
+
+        alert(`Director Finalization Complete!\n\n${pointsPayload.length} official point records have been posted. Once the event money is paid to AAFL, Henry Montgomery can confirm payment to permanently lock this event.`);
       } catch (err) {
         btn.disabled = false;
-        btn.innerText = '🔒 Finalize Event & Award Points';
+        btn.innerText = '1️⃣ Director Finalize & Post Points';
         alert('Finalization error: ' + err.message);
       }
+    }
+
+    /**
+     * STAGE 2: AAFL (Henry Montgomery) Confirms Payment Received & Permanently Locks Event
+     */
+    async function aaflConfirmPaymentAndLock() {
+      if (!currentTournament) return;
+
+      if (currentTournament.aafl_locked) {
+        alert('This event is already finalized by AAFL (Henry Montgomery) and locked.');
+        return;
+      }
+
+      if (!currentTournament.is_finalized) {
+        alert('The Tournament Director must finalize the event first before AAFL locks it.');
+        return;
+      }
+
+      if (!isHenryMontgomery) {
+        const pin = prompt('AAFL Executive Authorization Required (Henry Montgomery).\nEnter AAFL Master PIN to confirm payment and permanently lock this event:');
+        if (pin !== 'AAFL2026') {
+          alert('Authorization Denied: Only AAFL (Henry Montgomery) can confirm payment and permanently lock a finalized event.');
+          return;
+        }
+      }
+
+      const aaflDueText = document.getElementById('hudAaflDue').innerText;
+      if (!confirm(`⚠️ PERMANENT LOCK CONFIRMATION — AAFL (HENRY MONTGOMERY)\n\nConfirm that all event money (${aaflDueText}) has been paid to AAFL for "${currentTournament.title}"?\n\nOnce locked, this event will display:\n"FINALIZED BY AAFL (HENRY MONTGOMERY)"\nand can NEVER be changed or edited.`)) {
+        return;
+      }
+
+      const btn = document.getElementById('btnAaflLock');
+      btn.disabled = true;
+      btn.innerText = 'Locking Event Permanently...';
+
+      const nowIso = new Date().toISOString();
+
+      const { error } = await client
+        .from('tournaments')
+        .update({
+          aafl_paid: true,
+          aafl_paid_at: nowIso,
+          aafl_locked: true,
+          aafl_locked_by: 'AAFL (Henry Montgomery)',
+          aafl_locked_at: nowIso,
+          is_active: false
+        })
+        .eq('id', currentTournament.id);
+
+      btn.disabled = false;
+
+      if (error) {
+        btn.innerText = '2️⃣ Confirm Paid & Lock (Henry Montgomery)';
+        alert('Lock failed: ' + error.message);
+        return;
+      }
+
+      currentTournament.aafl_paid = true;
+      currentTournament.aafl_locked = true;
+      currentTournament.aafl_locked_by = 'AAFL (Henry Montgomery)';
+      currentTournament.aafl_locked_at = nowIso;
+
+      applyFinalizationStateUI();
+      alert('🔒 EVENT PERMANENTLY LOCKED!\n\nStatus: Finalized by AAFL (Henry Montgomery).\nNo further edits or changes can be made to this event.');
     }
   </script>
 </body>

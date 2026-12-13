@@ -122,13 +122,16 @@
               </div>
               <h2 id="activeAnglerName" class="text-2xl font-black text-white uppercase mt-0.5">Select Angler From Queue</h2>
             </div>
-            <div class="text-right">
+            <div class="flex items-center gap-2">
+              <span id="totalBagFishBadge" class="hidden text-xs font-mono font-black px-3 py-1 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">
+                🐟 0 Alive • 💀 0 Dead (0/5 Fish)
+              </span>
               <span id="activeBoatBadge" class="text-lg font-mono font-black px-3 py-1 rounded bg-blue-500/20 text-blue-400 border border-blue-500/40"># --</span>
             </div>
           </div>
 
-          <!-- SCALE INTERFACE -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- SCALE INTERFACE (4-COLUMN WHEN BCT ALIVE COUNTER IS SHOWN) -->
+          <div id="scaleInputsGrid" class="grid grid-cols-1 md:grid-cols-4 gap-4">
             
             <!-- GROSS WEIGHT INPUT -->
             <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl text-center space-y-1">
@@ -145,13 +148,24 @@
               <span class="text-[10px] font-mono text-slate-500">Individual angler bag</span>
             </div>
 
+            <!-- ALIVE FISH COUNT (BCT) -->
+            <div id="aliveFishCard" class="bg-slate-950 border border-emerald-500/30 p-4 rounded-xl text-center space-y-1">
+              <label class="text-[11px] font-bold uppercase text-emerald-400 block">🐟 Alive Fish</label>
+              <div class="flex items-center justify-center gap-2.5 pt-1">
+                <button type="button" id="btnAliveMinus" onclick="adjustAliveFish(-1)" class="w-10 h-10 bg-slate-800 hover:bg-slate-700 text-white font-black rounded-lg text-lg transition">-</button>
+                <span id="aliveFishCount" class="text-3xl font-mono font-black text-emerald-400 w-10 text-center">0</span>
+                <button type="button" id="btnAlivePlus" onclick="adjustAliveFish(1)" class="w-10 h-10 bg-emerald-700 hover:bg-emerald-600 text-white font-black rounded-lg text-lg transition">+</button>
+              </div>
+              <span class="text-[10px] font-mono text-emerald-400/80">Released alive</span>
+            </div>
+
             <!-- DEAD FISH PENALTY -->
             <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl text-center space-y-1">
-              <label class="text-[11px] font-bold uppercase text-red-400 block">Dead Fish Count</label>
-              <div class="flex items-center justify-center gap-3 pt-1">
+              <label class="text-[11px] font-bold uppercase text-red-400 block">💀 Dead Fish</label>
+              <div class="flex items-center justify-center gap-2.5 pt-1">
                 <button type="button" id="btnDeadMinus" onclick="adjustDeadFish(-1)" class="w-10 h-10 bg-slate-800 hover:bg-slate-700 text-white font-black rounded-lg text-lg transition">-</button>
-                <span id="deadFishCount" class="text-3xl font-mono font-black text-red-400 w-12 text-center">0</span>
-                <button type="button" id="btnDeadPlus" onclick="adjustDeadFish(1)" class="w-10 h-10 bg-slate-800 hover:bg-slate-700 text-white font-black rounded-lg text-lg transition">+</button>
+                <span id="deadFishCount" class="text-3xl font-mono font-black text-red-400 w-10 text-center">0</span>
+                <button type="button" id="btnDeadPlus" onclick="adjustDeadFish(1)" class="w-10 h-10 bg-red-800 hover:bg-red-700 text-white font-black rounded-lg text-lg transition">+</button>
               </div>
               <span class="text-[10px] font-mono text-red-400/80">-0.25 lb / dead fish</span>
             </div>
@@ -180,7 +194,7 @@
                 <span id="displayNet" class="text-4xl md:text-5xl font-mono font-black text-emerald-400">0.00</span>
                 <span class="text-lg font-mono text-emerald-500">LBS</span>
               </div>
-              <div id="penaltyNotice" class="text-xs font-mono text-slate-400 mt-1">Dead Penalty: -0.00 lbs</div>
+              <div id="penaltyNotice" class="text-xs font-mono text-slate-400 mt-1">Fish: 0 Alive / 0 Dead • Dead Penalty: -0.00 lbs</div>
             </div>
 
             <!-- ACTION BUTTONS -->
@@ -207,10 +221,15 @@
         </div>
 
         <!-- STAGE SUMMARY CARDS -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
           <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
             <span class="text-[10px] font-bold uppercase text-slate-400">Entries Weighed</span>
             <div id="metricWeighedCount" class="text-2xl font-mono font-black text-white mt-1">0 / 0</div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
+            <span class="text-[10px] font-bold uppercase text-cyan-400">Stage Fish (Alive/Dead)</span>
+            <div id="metricFishBreakdown" class="text-xl font-mono font-black text-cyan-300 mt-1">0 / 0</div>
+            <div id="metricTotalFishSub" class="text-[10px] font-mono text-slate-500">0 Total Fish</div>
           </div>
           <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
             <span class="text-[10px] font-bold uppercase text-emerald-400">Leader Net Bag</span>
@@ -278,6 +297,7 @@
       <div><strong>DATE:</strong> <span id="ticketDate">--/--/----</span> <span id="ticketTime" style="float: right;">--:--</span></div>
       <div><strong>BOAT #:</strong> <span id="ticketBoat" style="font-weight: 900; font-size: 10pt;">#--</span></div>
       <div><strong>ANGLER:</strong> <span id="ticketAngler" style="font-weight: 900; font-size: 10pt;">--</span></div>
+      <div id="ticketFishRow"><strong>FISH COUNT:</strong> <span id="ticketFishSummary" style="font-weight: 900;">0 Alive / 0 Dead (0 Total)</span></div>
     </div>
 
     <div style="border-top: 1px dashed #000; border-bottom: 2px solid #000; padding: 6px 0; margin-bottom: 8px;">
@@ -325,10 +345,20 @@
     let participants = [];
     let stageWeights = [];
     let activeParticipant = null;
+    let aliveFish = 0;
     let deadFish = 0;
 
     function isNonBoaterRecord(p) {
       return (p.display_name || '').toUpperCase().includes('[NON-BOATER]');
+    }
+
+    function isBctStageEvent() {
+      return Boolean(
+        currentTournament && (
+          currentTournament.trail_series === 'AAFL - Blue Collar Trail' ||
+          (currentTournament.title && currentTournament.title.toUpperCase().includes('BCT'))
+        )
+      );
     }
 
     function isStageLockedByAafl() {
@@ -409,12 +439,28 @@
 
     function applyStageLockUI() {
       const locked = isStageLockedByAafl();
+      const isBCT = isBctStageEvent();
       const banner = document.getElementById('stageAaflLockBanner');
       const lockBtn = document.getElementById('btnLockWeight');
       const grossInput = document.getElementById('inputGross');
       const bbInput = document.getElementById('inputBigBass');
       const minusBtn = document.getElementById('btnDeadMinus');
       const plusBtn = document.getElementById('btnDeadPlus');
+      const aliveCard = document.getElementById('aliveFishCard');
+      const aliveMinus = document.getElementById('btnAliveMinus');
+      const alivePlus = document.getElementById('btnAlivePlus');
+      const scaleGrid = document.getElementById('scaleInputsGrid');
+      const bagFishBadge = document.getElementById('totalBagFishBadge');
+
+      if (isBCT) {
+        aliveCard.classList.remove('hidden');
+        bagFishBadge.classList.remove('hidden');
+        scaleGrid.className = 'grid grid-cols-1 md:grid-cols-4 gap-4';
+      } else {
+        aliveCard.classList.add('hidden');
+        bagFishBadge.classList.add('hidden');
+        scaleGrid.className = 'grid grid-cols-1 md:grid-cols-3 gap-4';
+      }
 
       if (locked) {
         banner.classList.remove('hidden');
@@ -425,6 +471,8 @@
         bbInput.disabled = true;
         minusBtn.disabled = true;
         plusBtn.disabled = true;
+        aliveMinus.disabled = true;
+        alivePlus.disabled = true;
       } else {
         banner.classList.add('hidden');
         lockBtn.disabled = false;
@@ -434,6 +482,8 @@
         bbInput.disabled = false;
         minusBtn.disabled = false;
         plusBtn.disabled = false;
+        aliveMinus.disabled = false;
+        alivePlus.disabled = false;
       }
     }
 
@@ -484,6 +534,7 @@
     function renderQueue(list) {
       const container = document.getElementById('stageQueueList');
       const badge = document.getElementById('queueCountBadge');
+      const isBCT = isBctStageEvent();
       container.innerHTML = '';
 
       if (list.length === 0) {
@@ -515,6 +566,8 @@
         card.onclick = () => selectAnglerForWeighIn(p);
 
         const boatLabel = p.boat_number && p.boat_number > 0 ? `#${p.boat_number}` : '#--';
+        const aCount = weightRecord ? (parseInt(weightRecord.alive_fish, 10) || 0) : 0;
+        const dCount = weightRecord ? (parseInt(weightRecord.dead_fish, 10) || Math.round(parseFloat(weightRecord.dead_penalty || 0) / 0.25)) : 0;
 
         card.innerHTML = `
           <div>
@@ -525,14 +578,14 @@
               <span class="font-bold text-xs text-white">${p.display_name}</span>
             </div>
             <div class="text-[10px] font-mono text-slate-400 mt-1">
-              Flight ${p.flight_number || 1} • Takeoff ${p.launch_time || '06:30'} • Individual Weight
+              Flight ${p.flight_number || 1} • Takeoff ${p.launch_time || '06:30'}${isWeighed && isBCT ? ` • ${aCount} Alive / ${dCount} Dead` : ''}
             </div>
           </div>
 
-          <div>
+          <div class="text-right">
             ${isWeighed ? `
               <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                ${parseFloat(weightRecord.net_weight || weightRecord.net_weight_lbs || 0).toFixed(2)} lbs
+                ${parseFloat(weightRecord.net_weight || weightRecord.final_net_weight_lbs || 0).toFixed(2)} lbs
               </span>
             ` : `
               <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-slate-400">
@@ -580,13 +633,20 @@
         document.getElementById('inputGross').value = parseFloat(existing.gross_weight || existing.total_gross_lbs || 0).toFixed(2);
         document.getElementById('inputBigBass').value = parseFloat(existing.big_bass_weight || existing.tournament_big_bass_lbs || 0).toFixed(2);
         const pen = parseFloat(existing.dead_penalty || existing.total_dead_penalty_lbs || 0);
-        deadFish = Math.round(pen / 0.25);
+        deadFish = existing.dead_fish !== undefined && existing.dead_fish !== null
+          ? parseInt(existing.dead_fish, 10)
+          : Math.round(pen / 0.25);
+        aliveFish = existing.alive_fish !== undefined && existing.alive_fish !== null
+          ? parseInt(existing.alive_fish, 10)
+          : 0;
       } else {
         document.getElementById('inputGross').value = '';
         document.getElementById('inputBigBass').value = '';
+        aliveFish = 0;
         deadFish = 0;
       }
 
+      document.getElementById('aliveFishCount').innerText = aliveFish;
       document.getElementById('deadFishCount').innerText = deadFish;
       calculateNet();
       renderQueue(participants);
@@ -600,9 +660,16 @@
       }
     }
 
+    function adjustAliveFish(delta) {
+      if (isStageLockedByAafl()) return;
+      aliveFish = Math.max(0, Math.min(5, aliveFish + delta));
+      document.getElementById('aliveFishCount').innerText = aliveFish;
+      calculateNet();
+    }
+
     function adjustDeadFish(delta) {
       if (isStageLockedByAafl()) return;
-      deadFish = Math.max(0, deadFish + delta);
+      deadFish = Math.max(0, Math.min(5, deadFish + delta));
       document.getElementById('deadFishCount').innerText = deadFish;
       calculateNet();
     }
@@ -611,9 +678,18 @@
       const gross = parseFloat(document.getElementById('inputGross').value) || 0;
       const penalty = deadFish * 0.25;
       const net = Math.max(0, gross - penalty);
+      const totalFish = aliveFish + deadFish;
 
       document.getElementById('displayNet').innerText = net.toFixed(2);
-      document.getElementById('penaltyNotice').innerText = `Dead Penalty: -${penalty.toFixed(2)} lbs (${deadFish} fish)`;
+      document.getElementById('totalBagFishBadge').innerText = `🐟 ${aliveFish} Alive • 💀 ${deadFish} Dead (${totalFish}/5 Fish)`;
+
+      if (isBctStageEvent()) {
+        document.getElementById('penaltyNotice').innerText =
+          `Fish Count: ${aliveFish} Alive / ${deadFish} Dead (${totalFish} Total) • Dead Penalty: -${penalty.toFixed(2)} lbs`;
+      } else {
+        document.getElementById('penaltyNotice').innerText =
+          `Dead Penalty: -${penalty.toFixed(2)} lbs (${deadFish} fish)`;
+      }
 
       if (activeParticipant && currentTournament && !isStageLockedByAafl()) {
         broadcast.postMessage({
@@ -621,7 +697,9 @@
           tournamentId: currentTournament.id,
           grossWeight: gross.toFixed(2),
           deadPenalty: penalty.toFixed(2),
-          netWeight: net.toFixed(2)
+          netWeight: net.toFixed(2),
+          aliveFish,
+          deadFish
         });
       }
     }
@@ -650,6 +728,8 @@
           tournament_id: currentTournament.id,
           participant_id: activeParticipant.id,
           gross_weight: gross,
+          alive_fish: aliveFish,
+          dead_fish: deadFish,
           dead_penalty: penalty,
           net_weight: net,
           big_bass_weight: bigBass,
@@ -682,6 +762,8 @@
           participant_id: activeParticipant.id,
           display_name: activeParticipant.display_name,
           boat_number: activeParticipant.boat_number,
+          alive_fish: aliveFish,
+          dead_fish: deadFish,
           gross_weight: gross,
           dead_penalty: penalty,
           net_weight: net,
@@ -711,6 +793,8 @@
         participant_id: activeParticipant.id,
         display_name: activeParticipant.display_name,
         boat_number: activeParticipant.boat_number,
+        alive_fish: aliveFish,
+        dead_fish: deadFish,
         gross_weight: gross,
         dead_penalty: penalty,
         net_weight: net,
@@ -744,6 +828,10 @@
       document.getElementById('ticketBoat').innerText = record.boat_number ? `#${record.boat_number}` : '#--';
       document.getElementById('ticketAngler').innerText = (record.display_name || 'ANGLER').toUpperCase();
 
+      const aCount = parseInt(record.alive_fish || 0, 10);
+      const dCount = parseInt(record.dead_fish || 0, 10);
+      document.getElementById('ticketFishSummary').innerText = `${aCount} Alive / ${dCount} Dead (${aCount + dCount} Total)`;
+
       document.getElementById('ticketGross').innerText = parseFloat(record.gross_weight || 0).toFixed(2);
       document.getElementById('ticketPenalty').innerText = parseFloat(record.dead_penalty || 0).toFixed(2);
       document.getElementById('ticketNet').innerText = parseFloat(record.net_weight || 0).toFixed(2);
@@ -772,16 +860,26 @@
       let leaderNet = 0;
       let highestBB = 0;
       let totalPoundage = 0;
+      let totalAlive = 0;
+      let totalDead = 0;
 
       stageWeights.forEach(w => {
         const net = parseFloat(w.net_weight || w.final_net_weight_lbs || 0);
         const bb = parseFloat(w.big_bass_weight || w.tournament_big_bass_lbs || 0);
+        const aFish = parseInt(w.alive_fish, 10) || 0;
+        const dFish = w.dead_fish !== undefined && w.dead_fish !== null
+          ? parseInt(w.dead_fish, 10)
+          : Math.round(parseFloat(w.dead_penalty || 0) / 0.25);
 
         totalPoundage += net;
+        totalAlive += aFish;
+        totalDead += dFish;
         if (net > leaderNet) leaderNet = net;
         if (bb > highestBB) highestBB = bb;
       });
 
+      document.getElementById('metricFishBreakdown').innerText = `${totalAlive} / ${totalDead}`;
+      document.getElementById('metricTotalFishSub').innerText = `${totalAlive + totalDead} Total Fish`;
       document.getElementById('metricLeaderWeight').innerText = `${leaderNet.toFixed(2)} lbs`;
       document.getElementById('metricBigBass').innerText = `${highestBB.toFixed(2)} lbs`;
       document.getElementById('metricTotalPoundage').innerText = `${totalPoundage.toFixed(2)} lbs`;
