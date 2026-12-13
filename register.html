@@ -195,12 +195,12 @@
           <div id="bigBassPurse" class="text-2xl font-black font-mono text-amber-400 mt-1">$0.00</div>
         </div>
         <div class="bg-slate-950 border border-slate-800 p-3 rounded-lg">
-          <span class="text-[10px] font-bold uppercase text-emerald-400">Unified Net Purse</span>
+          <span class="text-[10px] font-bold uppercase text-emerald-400">Total Net Purse</span>
           <div id="netPurse" class="text-2xl font-black font-mono text-emerald-400 mt-1">$0.00</div>
         </div>
         <div class="bg-slate-950 border border-slate-800 p-3 rounded-lg">
-          <span class="text-[10px] font-bold uppercase text-slate-500">1st Place Main</span>
-          <div id="firstPlaceEstimate" class="text-2xl font-black font-mono text-slate-300 mt-1">$0.00</div>
+          <span class="text-[10px] font-bold uppercase text-slate-500">1st Place Payout</span>
+          <div id="firstPlaceEstimate" class="text-xl font-black font-mono text-slate-300 mt-1">$0.00</div>
         </div>
       </div>
     </div>
@@ -230,7 +230,7 @@
             <div id="bctRoleSelector" class="hidden bg-slate-950 border border-amber-500/40 p-2.5 rounded-xl space-y-1.5">
               <div class="flex justify-between items-center">
                 <span class="text-[10px] font-black uppercase text-amber-400 tracking-wider">BCT Registration Role</span>
-                <span id="roleHelperTag" class="text-[10px] font-mono text-slate-400">Same $80 entry • Individual Weights</span>
+                <span id="roleHelperTag" class="text-[10px] font-mono text-slate-400">Separate 1-in-6 Purse & 100-Pt Scale</span>
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <button type="button" id="btnRoleBoater" onclick="setBctRole('boater')" class="py-2 px-3 rounded-lg font-black text-xs uppercase transition bg-blue-600 text-white border border-blue-400 shadow">
@@ -286,14 +286,14 @@
 
             <!-- NON-BOATER PAIRING OPTION -->
             <div id="nonBoaterPoolNotice" class="hidden bg-amber-950/30 border border-amber-500/40 p-3 rounded-lg text-xs text-amber-200 space-y-2">
-              <div class="font-black uppercase text-amber-400 text-[11px]">🎲 Non-Boater Pairing ($80 Unified Pot • Separate Weight)</div>
+              <div class="font-black uppercase text-amber-400 text-[11px]">🎲 Non-Boater Pairing (Separate 1-in-6 Purse & 100-Pt Scale)</div>
               <div>
                 <label class="text-[10px] font-bold uppercase text-slate-300 block mb-1">Pair With Boater:</label>
                 <select id="nonBoaterPairTarget" class="w-full p-2 bg-slate-900 border border-amber-500/40 rounded text-white text-xs font-bold focus:outline-none">
                   <option value="draw">🎲 Random Draw Pool (Assign via Draw Pairings)</option>
                 </select>
               </div>
-              <p class="text-[10px] text-slate-400">Non-boaters ride with their paired boater on the same boat & flight, but weigh in and rank <strong>separately</strong>.</p>
+              <p class="text-[10px] text-slate-400">Non-boaters ride with their paired boater on the same boat & flight, but weigh in, cash, and earn points in their <strong>own separate Non-Boater division</strong>.</p>
             </div>
 
             <div class="bg-slate-950 border border-slate-800 p-3 rounded-lg space-y-2 text-xs font-bold">
@@ -314,7 +314,7 @@
         </div>
       </div>
 
-      <!-- COLUMN 2: FLIGHT SCHEDULE -->
+      <!-- COLUMN 2: FLIGHT SCHEDULE & PURSE DISTRIBUTION -->
       <div class="bg-slate-900 border border-slate-800 p-6 rounded-xl shadow-xl flex flex-col justify-between">
         <div>
           <div class="flex justify-between items-center mb-4 border-b border-slate-800 pb-2">
@@ -342,7 +342,7 @@
               <h3 class="text-xs font-black uppercase text-white">Purse Distribution</h3>
               <span id="placesPaidBadge" class="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-bold">0 Places Paid</span>
             </div>
-            <div class="max-h-36 overflow-y-auto">
+            <div class="max-h-48 overflow-y-auto">
               <table class="w-full text-left text-xs">
                 <tbody id="payoutTableBody" class="divide-y divide-slate-800 font-mono"></tbody>
               </table>
@@ -351,12 +351,12 @@
         </div>
 
         <div class="mt-4 p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg flex justify-between items-center">
-          <span class="text-xs font-black uppercase text-amber-400">Big Bass 1st Place:</span>
+          <span class="text-xs font-black uppercase text-amber-400">Big Bass Pot:</span>
           <span id="bbPayoutDisplay" class="font-mono text-base font-black text-white">$0.00</span>
         </div>
       </div>
 
-      <!-- COLUMN 3: ROSTER & RANDOM DRAW PAIRING -->
+      <!-- COLUMN 3: ROSTER, MASS SMS BLAST & RANDOM DRAW PAIRING -->
       <div class="bg-slate-900 border border-slate-800 p-6 rounded-xl shadow-xl flex flex-col justify-between">
         <div>
           <div class="flex flex-wrap justify-between items-center mb-4 border-b border-slate-800 pb-2 gap-2">
@@ -364,16 +364,27 @@
               <h2 class="text-lg font-black text-white">Registered Anglers</h2>
               <span id="rosterCountBadge" class="text-xs bg-slate-800 text-slate-300 font-bold px-2 py-0.5 rounded font-mono">0</span>
             </div>
-            <button 
-              type="button" 
-              id="btnRandomDrawPair" 
-              onclick="runBctRandomDraw()" 
-              class="hidden px-2.5 py-1.5 bg-amber-600 hover:bg-amber-500 text-white font-black text-[11px] uppercase tracking-wider rounded-lg shadow-lg transition flex items-center gap-1"
-              title="Randomly pair Non-Boaters with Boaters (keeps individual weights separate)"
-            >
-              <span>🎲 Draw Pairings</span>
-              <span id="unpairedBadge" class="bg-slate-950 text-amber-300 px-1.5 py-0.2 rounded font-mono text-[10px]">0</span>
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button 
+                type="button" 
+                onclick="openMassSmsModal()" 
+                class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[11px] uppercase tracking-wider rounded-lg shadow-lg transition flex items-center gap-1"
+                title="Send boat numbers & flight times to all registered anglers"
+              >
+                <span>📲 Mass Text Boat #s</span>
+              </button>
+
+              <button 
+                type="button" 
+                id="btnRandomDrawPair" 
+                onclick="runBctRandomDraw()" 
+                class="hidden px-2.5 py-1.5 bg-amber-600 hover:bg-amber-500 text-white font-black text-[11px] uppercase tracking-wider rounded-lg shadow-lg transition flex items-center gap-1"
+                title="Randomly pair Non-Boaters with Boaters (keeps individual weights separate)"
+              >
+                <span>🎲 Draw</span>
+                <span id="unpairedBadge" class="bg-slate-950 text-amber-300 px-1.5 py-0.2 rounded font-mono text-[10px]">0</span>
+              </button>
+            </div>
           </div>
 
           <div id="rosterList" class="space-y-2.5 max-h-[480px] overflow-y-auto pr-1">
@@ -387,6 +398,60 @@
         </div>
       </div>
 
+    </div>
+  </div>
+
+  <!-- MODAL: MASS TEXT BOAT NUMBERS TO ALL ANGLERS -->
+  <div id="massSmsModal" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-emerald-500/40 p-6 rounded-2xl max-w-3xl w-full shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-[10px] font-black uppercase text-emerald-400 tracking-widest">AAFL Dispatch Center</span>
+          <h3 class="text-lg font-black text-white uppercase">📲 Mass Text Boat Numbers & Flight Times</h3>
+          <p id="massSmsSubtitle" class="text-xs font-mono text-slate-400 mt-0.5">0 anglers with mobile numbers ready</p>
+        </div>
+        <button onclick="closeMassSmsModal()" class="text-slate-400 hover:text-white font-bold text-lg">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <button onclick="copyFullLineupSheet()" class="py-2.5 px-3 bg-blue-600 hover:bg-blue-500 text-white font-black text-xs uppercase rounded-lg shadow transition flex items-center justify-center gap-1.5">
+          <span>📋 Copy Full Boat Lineup</span>
+        </button>
+        <button onclick="copyAllPhoneNumbers()" class="py-2.5 px-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs uppercase rounded-lg border border-slate-700 transition flex items-center justify-center gap-1.5">
+          <span>📞 Copy Phone List</span>
+        </button>
+        <button onclick="toggleWebhookPanel()" class="py-2.5 px-3 bg-purple-600/20 hover:bg-purple-600/40 text-purple-300 border border-purple-500/40 font-black text-xs uppercase rounded-lg transition flex items-center justify-center gap-1.5">
+          <span>⚡ Twilio / Webhook Blast</span>
+        </button>
+      </div>
+
+      <div id="webhookBlastPanel" class="hidden bg-slate-950 border border-purple-500/40 p-3.5 rounded-xl space-y-2.5">
+        <div class="flex justify-between items-center">
+          <span class="text-xs font-black uppercase text-purple-300">Automated Bulk SMS Gateway (Twilio / Make / Zapier Webhook)</span>
+          <span class="text-[10px] font-mono text-slate-400">Saved locally</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <input 
+            type="url" 
+            id="smsWebhookUrl" 
+            placeholder="https://hook.us1.make.com/... or Twilio Function URL" 
+            class="flex-1 min-w-[240px] p-2 bg-slate-900 border border-slate-700 rounded-lg text-white text-xs font-mono focus:outline-none focus:border-purple-500"
+          />
+          <button onclick="sendAutomatedWebhookBlast()" id="btnTriggerWebhookBlast" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white font-black text-xs uppercase rounded-lg shadow transition">
+            🚀 Fire Bulk Blast Now
+          </button>
+        </div>
+        <p class="text-[10px] text-slate-400">Sends a JSON array of <code>{ phone, angler_name, boat_number, flight, takeoff, weighin, message }</code> to your SMS gateway so every angler receives their individual boat number automatically.</p>
+      </div>
+
+      <div class="flex-1 overflow-y-auto space-y-2 pr-1 border-t border-slate-800 pt-3" id="massSmsQueueList">
+        <p class="text-xs text-slate-500 text-center py-8">Loading angler SMS queue...</p>
+      </div>
+
+      <div class="border-t border-slate-800 pt-3 flex justify-between items-center text-[11px] font-mono text-slate-400">
+        <span id="massSmsProgressText">0 of 0 sent</span>
+        <button onclick="resetMassSmsSentState()" class="text-amber-400 hover:underline font-bold">↻ Reset Sent Checkmarks</button>
+      </div>
     </div>
   </div>
 
@@ -459,6 +524,7 @@
     let allTournaments = [];
     let registeredMembersCache = [];
     let currentBctRole = 'boater';
+    let massSmsSentSet = new Set();
 
     const DEFAULT_DIVISIONS = ['Toho', 'Harris Chain', 'N. Florida'];
     let bctDivisions = JSON.parse(localStorage.getItem('aafl_bct_divisions')) || DEFAULT_DIVISIONS;
@@ -474,6 +540,286 @@
       return Boolean(activeTournament && activeTournament.aafl_locked);
     }
 
+    // ================= MASS TEXT BOAT NUMBERS LOGIC =================
+    function buildIndividualBoatSmsPayload(p) {
+      const lake = document.getElementById('lakeInput').value || 'Tournament Water';
+      const date = document.getElementById('dateInput').value || 'Tournament Day';
+      const isUnpaired = isUnpairedNonBoater(p);
+      const boatNum = isUnpaired ? 'TBD (Awaiting Draw)' : (p.boat_number || extractBoatNum(p.display_name));
+      const flightInfo = isUnpaired
+        ? { flightNum: 'TBD', launchTime: 'TBD', weighinTime: 'TBD' }
+        : calculateFlight(boatNum);
+
+      const waiverStatus = getMemberWaiverInfo(p);
+      const waiverUrl = `${window.location.origin}${window.location.pathname.replace('register.html', 'waiver.html')}?tid=${activeTournament ? activeTournament.id : ''}&pid=${p.id}&name=${encodeURIComponent(p.display_name)}&phone=${encodeURIComponent(p.phone || '')}&boat=${isUnpaired ? 0 : boatNum}`;
+
+      const smsWaiverLine = waiverStatus.signed
+        ? `Waiver: VERIFIED ON FILE\n`
+        : `Mandatory Waiver (Tap to sign before launch):\n${waiverUrl}\n`;
+
+      const message =
+        `AAFL OFFICIAL BOAT ASSIGNMENT:\n` +
+        `${activeTournament ? activeTournament.title : 'AAFL Tournament'}\n` +
+        `Venue: ${lake} (${date})\n` +
+        `Angler: ${p.display_name}\n` +
+        `BOAT #: ${boatNum}\n` +
+        `FLIGHT: ${flightInfo.flightNum}\n` +
+        `Takeoff: ${flightInfo.launchTime}\n` +
+        `Weigh-In Due: ${flightInfo.weighinTime}\n` +
+        smsWaiverLine +
+        `Good luck & tight lines!`;
+
+      const rawPhone = p.phone ? p.phone.replace(/[^0-9]/g, '') : '';
+      return {
+        id: p.id,
+        angler_name: p.display_name,
+        phone: p.phone || '',
+        rawPhone,
+        boat_number: boatNum,
+        flight: flightInfo.flightNum,
+        takeoff: flightInfo.launchTime,
+        weighin: flightInfo.weighinTime,
+        message,
+        smsHref: rawPhone ? `sms:${rawPhone}?body=${encodeURIComponent(message)}` : ''
+      };
+    }
+
+    function openMassSmsModal() {
+      if (!activeTournament) {
+        alert('Select an event first.');
+        return;
+      }
+      const savedUrl = localStorage.getItem('aafl_sms_webhook_url') || '';
+      document.getElementById('smsWebhookUrl').value = savedUrl;
+
+      const sentKey = `aafl_mass_sms_sent_${activeTournament.id}`;
+      massSmsSentSet = new Set(JSON.parse(localStorage.getItem(sentKey) || '[]'));
+
+      renderMassSmsQueue();
+      document.getElementById('massSmsModal').classList.remove('hidden');
+    }
+
+    function closeMassSmsModal() {
+      document.getElementById('massSmsModal').classList.add('hidden');
+    }
+
+    function toggleWebhookPanel() {
+      document.getElementById('webhookBlastPanel').classList.toggle('hidden');
+    }
+
+    function markSmsSent(participantId) {
+      if (!activeTournament) return;
+      massSmsSentSet.add(participantId);
+      localStorage.setItem(`aafl_mass_sms_sent_${activeTournament.id}`, JSON.stringify(Array.from(massSmsSentSet)));
+      renderMassSmsQueue();
+    }
+
+    function resetMassSmsSentState() {
+      if (!activeTournament) return;
+      massSmsSentSet.clear();
+      localStorage.removeItem(`aafl_mass_sms_sent_${activeTournament.id}`);
+      renderMassSmsQueue();
+    }
+
+    function renderMassSmsQueue() {
+      const container = document.getElementById('massSmsQueueList');
+      const sorted = [...participants].sort((a, b) => {
+        const bA = parseInt(a.boat_number || extractBoatNum(a.display_name) || 999, 10);
+        const bB = parseInt(b.boat_number || extractBoatNum(b.display_name) || 999, 10);
+        return bA - bB;
+      });
+
+      const withPhone = sorted.filter(p => p.phone && p.phone.replace(/[^0-9]/g, '').length >= 7);
+      const withoutPhone = sorted.filter(p => !p.phone || p.phone.replace(/[^0-9]/g, '').length < 7);
+
+      document.getElementById('massSmsSubtitle').innerText =
+        `${withPhone.length} anglers with mobile numbers • ${withoutPhone.length} missing phone`;
+
+      const sentCount = withPhone.filter(p => massSmsSentSet.has(p.id)).length;
+      document.getElementById('massSmsProgressText').innerText =
+        `${sentCount} of ${withPhone.length} individualized boat texts sent`;
+
+      container.innerHTML = '';
+
+      if (sorted.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-500 text-center py-8">No registered anglers in this event yet.</p>';
+        return;
+      }
+
+      sorted.forEach(p => {
+        const item = buildIndividualBoatSmsPayload(p);
+        const hasPhone = item.rawPhone.length >= 7;
+        const isSent = massSmsSentSet.has(p.id);
+
+        const row = document.createElement('div');
+        row.className = `p-3 rounded-xl border flex flex-wrap justify-between items-center gap-3 ${
+          isSent
+            ? 'bg-emerald-950/20 border-emerald-500/30 opacity-80'
+            : hasPhone
+              ? 'bg-slate-950 border-slate-800'
+              : 'bg-slate-950/40 border-red-900/30 opacity-60'
+        }`;
+
+        row.innerHTML = `
+          <div class="space-y-0.5">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-xs font-black px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">
+                Boat #${item.boat_number}
+              </span>
+              <span class="font-bold text-sm text-white">${item.angler_name}</span>
+              ${isSent ? '<span class="text-[10px] font-mono font-bold text-emerald-400">✅ Sent</span>' : ''}
+            </div>
+            <div class="text-[11px] font-mono text-slate-400">
+              Flight ${item.flight} • Out: ${item.takeoff} • In: ${item.weighin} • ${hasPhone ? `📞 ${item.phone}` : '<span class="text-red-400">No phone number</span>'}
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button 
+              type="button"
+              onclick="copySingleBoatText('${p.id}')"
+              class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold rounded-lg border border-slate-700"
+              title="Copy this angler's boat text"
+            >
+              📋 Copy
+            </button>
+            ${hasPhone ? `
+              <a 
+                href="${item.smsHref}" 
+                onclick="markSmsSent('${p.id}')"
+                class="px-3.5 py-1.5 ${isSent ? 'bg-slate-700 hover:bg-slate-600 text-slate-200' : 'bg-emerald-600 hover:bg-emerald-500 text-white'} font-black text-xs rounded-lg shadow transition flex items-center gap-1"
+              >
+                <span>${isSent ? '↻ Resend SMS' : '📲 Send SMS →'}</span>
+              </a>
+            ` : `
+              <span class="px-3 py-1.5 bg-slate-900 text-slate-500 text-[11px] font-mono rounded-lg border border-slate-800">
+                No Phone
+              </span>
+            `}
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function copySingleBoatText(participantId) {
+      const p = participants.find(item => item.id === participantId);
+      if (!p) return;
+      const payload = buildIndividualBoatSmsPayload(p);
+      navigator.clipboard.writeText(payload.message).then(() => {
+        alert(`Copied boat assignment text for ${p.display_name}!`);
+      });
+    }
+
+    function copyFullLineupSheet() {
+      if (!activeTournament || participants.length === 0) {
+        alert('No registered anglers to copy.');
+        return;
+      }
+      const lake = document.getElementById('lakeInput').value || 'Tournament Water';
+      const date = document.getElementById('dateInput').value || 'Tournament Day';
+
+      const sorted = [...participants].sort((a, b) => {
+        const bA = parseInt(a.boat_number || extractBoatNum(a.display_name) || 999, 10);
+        const bB = parseInt(b.boat_number || extractBoatNum(b.display_name) || 999, 10);
+        return bA - bB;
+      });
+
+      const lines = sorted.map(p => {
+        const bNum = isUnpairedNonBoater(p) ? 'TBD' : (p.boat_number || extractBoatNum(p.display_name));
+        const fInfo = isUnpairedNonBoater(p) ? { flightNum: 'TBD', launchTime: 'TBD', weighinTime: 'TBD' } : calculateFlight(bNum);
+        return `Boat #${bNum} (Flight ${fInfo.flightNum} • Out ${fInfo.launchTime}) — ${p.display_name}`;
+      });
+
+      const fullText =
+        `🎣 ${activeTournament.title.toUpperCase()} — OFFICIAL BOAT & FLIGHT LINEUP\n` +
+        `📍 ${lake} | 📅 ${date}\n\n` +
+        lines.join('\n') +
+        `\n\nGood luck & tight lines! — AAFL`;
+
+      navigator.clipboard.writeText(fullText).then(() => {
+        alert('Full Boat & Flight Lineup copied to clipboard! Paste into your group text, Facebook, or Band chat.');
+      });
+    }
+
+    function copyAllPhoneNumbers() {
+      const phones = participants
+        .map(p => (p.phone || '').trim())
+        .filter(ph => ph.replace(/[^0-9]/g, '').length >= 7);
+
+      if (phones.length === 0) {
+        alert('No phone numbers on file for this event.');
+        return;
+      }
+
+      navigator.clipboard.writeText(phones.join(', ')).then(() => {
+        alert(`Copied ${phones.length} angler phone numbers to clipboard!`);
+      });
+    }
+
+    async function sendAutomatedWebhookBlast() {
+      const urlInput = document.getElementById('smsWebhookUrl');
+      const webhookUrl = urlInput.value.trim();
+      if (!webhookUrl) {
+        alert('Please enter your Twilio Function, Make.com, or Zapier Webhook URL first.');
+        urlInput.focus();
+        return;
+      }
+
+      localStorage.setItem('aafl_sms_webhook_url', webhookUrl);
+
+      const recipients = participants
+        .map(p => buildIndividualBoatSmsPayload(p))
+        .filter(item => item.rawPhone.length >= 7);
+
+      if (recipients.length === 0) {
+        alert('No anglers with valid phone numbers found.');
+        return;
+      }
+
+      if (!confirm(`Send automated boat number SMS messages to ${recipients.length} anglers via your webhook?`)) {
+        return;
+      }
+
+      const btn = document.getElementById('btnTriggerWebhookBlast');
+      btn.disabled = true;
+      btn.innerText = 'Sending Blast...';
+
+      try {
+        const res = await fetch(webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            event_title: activeTournament.title,
+            trail_series: activeTournament.trail_series,
+            event_date: activeTournament.event_date,
+            lake_name: activeTournament.lake_name,
+            total_recipients: recipients.length,
+            recipients
+          })
+        });
+
+        btn.disabled = false;
+        btn.innerText = '🚀 Fire Bulk Blast Now';
+
+        if (!res.ok) {
+          alert(`Webhook returned status ${res.status}. Verify your Twilio/Make webhook endpoint.`);
+          return;
+        }
+
+        recipients.forEach(r => massSmsSentSet.add(r.id));
+        localStorage.setItem(`aafl_mass_sms_sent_${activeTournament.id}`, JSON.stringify(Array.from(massSmsSentSet)));
+        renderMassSmsQueue();
+
+        alert(`✅ Bulk SMS payload dispatched for ${recipients.length} anglers!`);
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerText = '🚀 Fire Bulk Blast Now';
+        alert('Webhook error: ' + err.message);
+      }
+    }
+
+    // ================= BCT ROLE & PAIRING LOGIC =================
     function setBctRole(role) {
       if (isEventLockedByAafl()) return;
       currentBctRole = role;
@@ -496,7 +842,7 @@
         nbNotice.classList.add('hidden');
         boatInput.required = true;
         labelName.innerText = 'Captain / Boater Name';
-        roleTag.innerText = 'Same $80 entry • Individual Weights';
+        roleTag.innerText = 'Separate 1-in-6 Purse & 100-Pt Scale';
         assignSequentialBoatNumber();
       } else {
         btnNonBoater.className = 'py-2 px-3 rounded-lg font-black text-xs uppercase transition bg-amber-600 text-white border border-amber-400 shadow';
@@ -507,7 +853,7 @@
         nbNotice.classList.remove('hidden');
         boatInput.required = false;
         labelName.innerText = 'Non-Boater Name';
-        roleTag.innerText = 'Paired w/ Boater • Separate Weight';
+        roleTag.innerText = 'Paired w/ Boater • Separate Purse & Points';
         populateNonBoaterPairDropdown();
       }
     }
@@ -530,10 +876,6 @@
 
     function getUnpairedNonBoatersList() {
       return participants.filter(p => isUnpairedNonBoater(p));
-    }
-
-    function getBctTotalPayingEntries() {
-      return participants.length;
     }
 
     function populateNonBoaterPairDropdown() {
@@ -568,7 +910,7 @@
         bctSelector.classList.remove('hidden');
         drawBtn.classList.remove('hidden');
         const unpairedCount = getUnpairedNonBoatersList().length;
-        unpairedBadge.innerText = `${unpairedCount} Unpaired`;
+        unpairedBadge.innerText = `${unpairedCount}`;
         populateNonBoaterPairDropdown();
       } else {
         bctSelector.classList.add('hidden');
@@ -628,7 +970,7 @@
       }
 
       const pairCount = Math.min(unpairedNonBoaters.length, availableBoaters.length);
-      if (!confirm(`Run Random Draw to pair ${pairCount} Non-Boater(s) with ${availableBoaters.length} available Boater(s)?\n\nEach Non-Boater will be assigned to their Boater's Boat # & Flight while keeping their tournament weights completely separate.`)) {
+      if (!confirm(`Run Random Draw to pair ${pairCount} Non-Boater(s) with ${availableBoaters.length} available Boater(s)?\n\nEach Non-Boater will be assigned to their Boater's Boat # & Flight while keeping their weights, payouts, and points completely separate.`)) {
         return;
       }
 
@@ -698,7 +1040,7 @@
       assignSequentialBoatNumber();
       updateBctControlsVisibility();
 
-      let alertMsg = `🎲 RANDOM DRAW PAIRING COMPLETE!\n\nPaired ${pairCount} Non-Boater(s) with Boaters (separate weights enabled):\n\n` + pairingSummary.join('\n');
+      let alertMsg = `🎲 RANDOM DRAW PAIRING COMPLETE!\n\nPaired ${pairCount} Non-Boater(s) with Boaters (separate weights, payouts & points enabled):\n\n` + pairingSummary.join('\n');
       if (unpairedNonBoaters.length > availableBoaters.length) {
         const remaining = unpairedNonBoaters.length - availableBoaters.length;
         alertMsg += `\n\n⚠️ Note: ${remaining} Non-Boater(s) still require a Boater to be registered.`;
@@ -747,7 +1089,7 @@
       return getOpenPayoutScale(7 + extraPlaces);
     }
 
-    // BCT Unified 1-in-6 Payout Engine Only
+    // BCT 1-in-6 Payout Engine ($65/entry net purse, $80 floor — applied separately to Boaters and Non-Boaters)
     function computeBctPayouts(totalEntries) {
       if (totalEntries <= 0) return [];
       const netPurse = totalEntries * 65.00;
@@ -795,61 +1137,45 @@
       return [targetFirst, ...lowerPlaces];
     }
 
+    // Weekend Warrior Set Big Bass ($500 up to 50 boats, $1,000 at 51+ boats)
     function getWeekendWarriorBigBass(boats) {
       if (boats <= 0) return 0;
-      const tier = Math.min(4, Math.floor((boats - 1) / 25) + 1);
-      return Math.min(1000, tier * 250);
+      return boats <= 50 ? 500.0 : 1000.0;
     }
 
-    // Weekend Warrior Top 20% Payout Engine Only
+    // Weekend Warrior Top 20% Payout Engine ($275/boat purse, no minimum check floor)
     function computeWeekendWarriorPayouts(totalBoats) {
       if (totalBoats <= 0) return [];
-      const minPayout = totalBoats > 75 ? 450.0 : 350.0;
-      const netPurse = totalBoats * 350.0 * 0.80;
+
+      const netPurse = totalBoats * 275.0;
       const placesPaid = Math.max(1, Math.round(totalBoats * 0.20));
 
       if (placesPaid === 1) return [netPurse];
-      if (placesPaid === 2) return [netPurse - minPayout, minPayout];
-
-      const lastPlace = minPayout;
-      const nMid = placesPaid - 2;
-
-      let targetFirst = totalBoats * 100.0;
-      const remForMid = netPurse - targetFirst - lastPlace;
-
-      if (nMid > 0) {
-        let decayWeights = [];
-        for (let i = 0; i < nMid; i++) {
-          decayWeights.push(Math.pow(nMid - i, 1.45));
-        }
-        const sumW = decayWeights.reduce((a, b) => a + b, 0);
-        const est2nd = minPayout + (remForMid - nMid * minPayout) * (decayWeights[0] / sumW);
-        if (est2nd >= targetFirst) {
-          targetFirst = (netPurse - lastPlace) * 0.55;
-        }
+      if (placesPaid === 2) {
+        const second = Math.round((netPurse * 0.35) / 25.0) * 25.0;
+        return [netPurse - second, second];
       }
 
-      const maxFirst = netPurse - (placesPaid - 1) * minPayout;
-      const firstPlace = Math.round(Math.min(maxFirst, targetFirst) / 25.0) * 25.0;
+      const p1 = Math.max(0.32, 0.50 - (placesPaid - 2) * 0.015);
+      const firstPlace = Math.round((netPurse * p1) / 25.0) * 25.0;
+      const remPurse = netPurse - firstPlace;
+      const remPlaces = placesPaid - 1;
 
-      const remPurse = netPurse - firstPlace - lastPlace;
-      const surplus = remPurse - (nMid * minPayout);
-
-      let decayWeights = [];
-      for (let i = 0; i < nMid; i++) {
-        decayWeights.push(Math.pow(nMid - i, 1.45));
+      let weights = [];
+      for (let i = 0; i < remPlaces; i++) {
+        weights.push(Math.pow(remPlaces - i, 1.45));
       }
-      const weightSum = decayWeights.reduce((a, b) => a + b, 0);
+      const weightSum = weights.reduce((a, b) => a + b, 0);
 
-      let midPayouts = decayWeights.map(w => {
-        const val = minPayout + (surplus * (w / weightSum));
+      let lowerPlaces = weights.map(w => {
+        const val = remPurse * (w / weightSum);
         return Math.round(val / 25.0) * 25.0;
       });
 
-      const currentSum = firstPlace + lastPlace + midPayouts.reduce((a, b) => a + b, 0);
-      midPayouts[0] += (netPurse - currentSum);
+      const currentSum = firstPlace + lowerPlaces.reduce((a, b) => a + b, 0);
+      lowerPlaces[0] += (netPurse - currentSum);
 
-      return [firstPlace, ...midPayouts, lastPlace];
+      return [firstPlace, ...lowerPlaces];
     }
 
     function populateDivisionDropdown() {
@@ -1441,14 +1767,14 @@
       );
 
       const physicalBoats = getBoatersList().length;
-      const totalBctEntries = getBctTotalPayingEntries();
+      const nonBoaterCount = getNonBoatersList().length;
       const fieldSubtext = document.getElementById('fieldSubtext');
 
       let entryFee, bbFee, housePct, netMain, bbPurse;
 
       if (isBCT) {
         entryFee = 80.00;
-        document.getElementById('bctRuleTag').innerText = '🔒 BCT UNIFIED POT ($80/ANGLER • 1-IN-6 SCALE ONLY)';
+        document.getElementById('bctRuleTag').innerText = '🔒 BCT SEPARATE POTS ($80/ANGLER • 1-IN-6 BOATER & 1-IN-6 NON-BOATER)';
         document.getElementById('bctRuleTag').className = 'text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded';
         document.getElementById('bctRuleTag').classList.remove('hidden');
 
@@ -1463,62 +1789,79 @@
         document.getElementById('labelEntryFee').innerText = 'Paid Main Entry ($80 / Angler)';
         document.getElementById('labelBigBassFee').innerText = 'Paid Big Bass Side Pot ($20 / Angler)';
 
-        netMain = totalBctEntries * 65.00;
-        bbPurse = totalBctEntries * 20.00;
+        const boaterNetPurse = physicalBoats * 65.00;
+        const nonBoaterNetPurse = nonBoaterCount * 65.00;
+        netMain = boaterNetPurse + nonBoaterNetPurse;
+        bbPurse = (physicalBoats + nonBoaterCount) * 20.00;
 
-        const dollarPayouts = computeBctPayouts(totalBctEntries);
+        const boaterPayouts = computeBctPayouts(physicalBoats);
+        const nonBoaterPayouts = computeBctPayouts(nonBoaterCount);
 
-        document.getElementById('fieldCount').innerText = `${physicalBoats} Boats`;
-        fieldSubtext.innerText = `${totalBctEntries} Individual Paying Entries`;
+        document.getElementById('fieldCount').innerText = `${physicalBoats} Boaters`;
+        fieldSubtext.innerText = `${nonBoaterCount} Non-Boaters (${physicalBoats + nonBoaterCount} Total)`;
         fieldSubtext.classList.remove('hidden');
 
-        document.getElementById('grossPurse').innerText = `$${((totalBctEntries * entryFee) + bbPurse).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+        document.getElementById('grossPurse').innerText = `$${(((physicalBoats + nonBoaterCount) * entryFee) + bbPurse).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
         document.getElementById('netPurse').innerText = `$${netMain.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
         document.getElementById('bigBassPurse').innerText = `$${bbPurse.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
         document.getElementById('bbPayoutDisplay').innerText = `$${bbPurse.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
-        document.getElementById('placesPaidBadge').innerText = `${dollarPayouts.length} Places Paid (1-in-6 Scale)`;
+        document.getElementById('placesPaidBadge').innerText = `${boaterPayouts.length} Boater / ${nonBoaterPayouts.length} NB Paid`;
 
-        const firstEst = dollarPayouts.length > 0 ? dollarPayouts[0] : 0;
-        document.getElementById('firstPlaceEstimate').innerText = `$${firstEst.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+        const firstBoater = boaterPayouts.length > 0 ? boaterPayouts[0] : 0;
+        const firstNB = nonBoaterPayouts.length > 0 ? nonBoaterPayouts[0] : 0;
+        document.getElementById('firstPlaceEstimate').innerText = `$${firstBoater.toLocaleString('en-US', { maximumFractionDigits: 0 })} B / $${firstNB.toLocaleString('en-US', { maximumFractionDigits: 0 })} NB`;
 
         const tbody = document.getElementById('payoutTableBody');
         tbody.innerHTML = '';
 
-        if (dollarPayouts.length === 0 || totalBctEntries === 0) {
-          tbody.innerHTML = '<tr><td colspan="3" class="py-2 text-center text-slate-500">Register anglers to calculate purse</td></tr>';
+        if (physicalBoats === 0 && nonBoaterCount === 0) {
+          tbody.innerHTML = '<tr><td colspan="3" class="py-2 text-center text-slate-500">Register boaters & non-boaters to calculate purses</td></tr>';
           return;
         }
 
-        dollarPayouts.forEach((amount, idx) => {
-          const place = idx + 1;
-          const isLast = (idx === dollarPayouts.length - 1 && dollarPayouts.length > 1);
-          const pct = ((amount / netMain) * 100).toFixed(1);
-          const tr = document.createElement('tr');
-          tr.className = idx === 0 
-            ? 'text-amber-300 font-bold' 
-            : isLast 
-            ? 'text-emerald-400 font-bold' 
-            : 'text-slate-300';
+        if (boaterPayouts.length > 0) {
+          const hdr = document.createElement('tr');
+          hdr.innerHTML = `<td colspan="3" class="pt-1 pb-1 text-[10px] font-black uppercase text-blue-400">🚤 Boater Purse ($${boaterNetPurse.toLocaleString('en-US', { minimumFractionDigits: 2 })} • 1-in-6)</td>`;
+          tbody.appendChild(hdr);
 
-          tr.innerHTML = `
-            <td class="py-1">
-              ${place === 1 ? '🥇 1st' : place === 2 ? '🥈 2nd' : place === 3 ? '🥉 3rd' : `${place}th`}
-              ${isLast ? '<span class="text-[9px] text-emerald-400 ml-1 font-mono uppercase">(Entry Fee Back)</span>' : ''}
-            </td>
-            <td class="py-1 text-right text-slate-400 font-mono">${pct}%</td>
-            <td class="py-1 text-right font-black font-mono">$${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-          `;
-          tbody.appendChild(tr);
-        });
+          boaterPayouts.forEach((amount, idx) => {
+            const place = idx + 1;
+            const pct = ((amount / boaterNetPurse) * 100).toFixed(1);
+            const tr = document.createElement('tr');
+            tr.className = idx === 0 ? 'text-amber-300 font-bold' : 'text-slate-300';
+            tr.innerHTML = `
+              <td class="py-1">${place === 1 ? '🥇 1st' : place === 2 ? '🥈 2nd' : place === 3 ? '🥉 3rd' : `${place}th`} Boater</td>
+              <td class="py-1 text-right text-slate-400 font-mono">${pct}%</td>
+              <td class="py-1 text-right font-black font-mono">$${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+            `;
+            tbody.appendChild(tr);
+          });
+        }
+
+        if (nonBoaterPayouts.length > 0) {
+          const hdr = document.createElement('tr');
+          hdr.innerHTML = `<td colspan="3" class="pt-3 pb-1 text-[10px] font-black uppercase text-cyan-400 border-t border-slate-800">🎣 Non-Boater Purse ($${nonBoaterNetPurse.toLocaleString('en-US', { minimumFractionDigits: 2 })} • 1-in-6)</td>`;
+          tbody.appendChild(hdr);
+
+          nonBoaterPayouts.forEach((amount, idx) => {
+            const place = idx + 1;
+            const pct = ((amount / nonBoaterNetPurse) * 100).toFixed(1);
+            const tr = document.createElement('tr');
+            tr.className = idx === 0 ? 'text-cyan-300 font-bold' : 'text-slate-300';
+            tr.innerHTML = `
+              <td class="py-1">${place === 1 ? '🥇 1st' : place === 2 ? '🥈 2nd' : place === 3 ? '🥉 3rd' : `${place}th`} Non-Boater</td>
+              <td class="py-1 text-right text-slate-400 font-mono">${pct}%</td>
+              <td class="py-1 text-right font-black font-mono">$${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+            `;
+            tbody.appendChild(tr);
+          });
+        }
         return;
 
       } else if (isWeekendWarrior) {
         entryFee = 350.00;
-        const uses450Floor = physicalBoats > 75;
-        fieldSubtext.innerText = 'Per Boat Team Entry';
-        document.getElementById('bctRuleTag').innerText = uses450Floor
-          ? '🔒 WEEKEND WARRIOR (TOP 20% ONLY • $450 MIN PAYOUT)'
-          : '🔒 WEEKEND WARRIOR (TOP 20% ONLY • $350 ENTRY BACK FLOOR)';
+        fieldSubtext.innerText = 'Per Boat Team Entry ($275 Purse)';
+        document.getElementById('bctRuleTag').innerText = '🔒 WEEKEND WARRIOR ($275/BOAT PURSE • TOP 20% PAID)';
         document.getElementById('bctRuleTag').className = 'text-[10px] font-mono font-bold bg-blue-500/20 text-blue-300 border border-blue-500/40 px-2 py-0.5 rounded';
         document.getElementById('bctRuleTag').classList.remove('hidden');
 
@@ -1526,27 +1869,28 @@
         document.getElementById('inputEntryFee').disabled = true;
         document.getElementById('inputEntryFee').classList.add('opacity-60', 'cursor-not-allowed');
 
-        document.getElementById('inputBbFee').value = 'Tiered';
+        bbPurse = getWeekendWarriorBigBass(physicalBoats);
+        document.getElementById('inputBbFee').value = physicalBoats <= 50 ? '$500 Set' : '$1,000 Set';
         document.getElementById('inputBbFee').disabled = true;
         document.getElementById('inputBbFee').classList.add('opacity-60', 'cursor-not-allowed');
 
-        document.getElementById('inputHouseCut').value = 20;
+        document.getElementById('inputHouseCut').value = 75;
         document.getElementById('inputHouseCut').disabled = true;
         document.getElementById('inputHouseCut').classList.add('opacity-60', 'cursor-not-allowed');
 
         document.getElementById('inputPlacesPaid').disabled = true;
         document.getElementById('inputPlacesPaid').classList.add('opacity-60', 'cursor-not-allowed');
 
-        document.getElementById('labelEntryFee').innerText = 'Paid Main Entry ($350)';
-        document.getElementById('labelBigBassFee').innerText = 'Paid Big Bass (Included in Purse)';
+        document.getElementById('labelEntryFee').innerText = 'Paid Main Entry ($350 / Boat)';
+        document.getElementById('labelBigBassFee').innerText = physicalBoats <= 50
+          ? 'Big Bass Included ($500 Set Pot)'
+          : 'Big Bass Included ($1,000 Set Pot)';
 
-        netMain = physicalBoats * 350.00 * 0.80;
-        bbPurse = getWeekendWarriorBigBass(physicalBoats);
-
+        netMain = physicalBoats * 275.00;
         const dollarPayouts = computeWeekendWarriorPayouts(physicalBoats);
 
         document.getElementById('fieldCount').innerText = `${physicalBoats} Boats`;
-        document.getElementById('grossPurse').innerText = `$${((physicalBoats * 350) + bbPurse).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+        document.getElementById('grossPurse').innerText = `$${(physicalBoats * 350.00).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
         document.getElementById('netPurse').innerText = `$${netMain.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
         document.getElementById('bigBassPurse').innerText = `$${bbPurse.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
         document.getElementById('bbPayoutDisplay').innerText = `$${bbPurse.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
@@ -1563,21 +1907,13 @@
 
         dollarPayouts.forEach((amount, idx) => {
           const place = idx + 1;
-          const isLast = (idx === dollarPayouts.length - 1 && dollarPayouts.length > 1);
           const pct = ((amount / netMain) * 100).toFixed(1);
           const tr = document.createElement('tr');
-          tr.className = idx === 0 
-            ? 'text-amber-300 font-bold' 
-            : isLast 
-            ? 'text-emerald-400 font-bold' 
-            : 'text-slate-300';
-
-          const lastBadgeText = uses450Floor ? '(Min $450 Check)' : '(Entry Fee Back)';
+          tr.className = idx === 0 ? 'text-amber-300 font-bold' : 'text-slate-300';
 
           tr.innerHTML = `
             <td class="py-1">
               ${place === 1 ? '🥇 1st' : place === 2 ? '🥈 2nd' : place === 3 ? '🥉 3rd' : `${place}th`}
-              ${isLast ? `<span class="text-[9px] text-emerald-400 ml-1 font-mono uppercase">${lastBadgeText}</span>` : ''}
             </td>
             <td class="py-1 text-right text-slate-400 font-mono">${pct}%</td>
             <td class="py-1 text-right font-black font-mono">$${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
@@ -1694,7 +2030,7 @@
                 <span class="font-bold text-sm text-white">${cleanName}</span>
               </div>
               <div class="text-[11px] text-amber-400/90 mt-1 font-mono">
-                Awaiting Boater Pairing • Separate Weight Entry
+                Awaiting Boater Pairing • Separate Purse & Points
               </div>
               ${p.phone ? `<div class="text-[10px] text-blue-400 font-mono mt-0.5">📞 ${p.phone}</div>` : ''}
             </div>
@@ -1749,7 +2085,7 @@
                 <span class="font-bold text-sm text-white">${p.display_name}</span>
               </div>
               <div class="text-[11px] text-slate-400 mt-1 font-mono">
-                Flight ${flightNum} • Out: ${launchTime} • In: ${weighinTime}${isNB ? ' • Separate Bag' : ''}
+                Flight ${flightNum} • Out: ${launchTime} • In: ${weighinTime}${isNB ? ' • Separate Purse & Points' : ''}
               </div>
               ${p.phone ? `<div class="text-[10px] text-blue-400 font-mono mt-0.5">📞 ${p.phone}</div>` : ''}
             </div>
@@ -2022,7 +2358,7 @@
           event_date: date, 
           is_active: true,
           entry_fee: isBCT ? 80.00 : isWW ? 350.00 : 150.00,
-          house_retention_pct: isBCT ? 0.00 : isWW ? 20.00 : 10.00
+          house_retention_pct: isBCT ? 0.00 : isWW ? 75.00 : 10.00
         };
 
         if (currentUser) {
